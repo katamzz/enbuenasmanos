@@ -11,3 +11,4 @@ target/
 # Script local para subir a GitHub
 SUBIR_A_GITHUB.bat
 subir.log
+ACTUALIZAR_GITHUB.bat
