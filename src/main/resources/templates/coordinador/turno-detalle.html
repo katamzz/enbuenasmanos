@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Turno ' + ${t.id})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="titulo">
+        <div>
+            <a class="volver" th:href="@{/coordinador/turnos}"><i class="bi bi-arrow-left"></i> Turnos</a>
+            <h1 th:text="'Turno de ' + ${t.adultoMayor.nombre}">Turno</h1>
+            <p th:text="${t.horario} + ' · ' + ${t.duracionHoras} + ' horas · Pedido por ' + ${t.solicitadoPor.nombre}">Horario</p>
+        </div>
+        <span th:replace="~{fragments/turno :: estado(${t})}"></span>
+    </div>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <div class="caja mb-3" th:if="${t.estado.name() != 'CANCELADO'}">
+        <ol th:replace="~{fragments/turno :: pasos(${t})}"></ol>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8 d-grid gap-3 align-content-start">
+
+            <!-- HU-09: asignación -->
+            <div class="caja p-0 overflow-hidden" th:if="${opciones != null}">
+                <div class="p-3 pb-0">
+                    <h5 th:text="${t.cuidador == null} ? 'Asignar cuidador' : 'Cambiar cuidador'">Asignar cuidador</h5>
+                    <p class="small text-secondary mb-2" th:if="${t.cuidador != null}">
+                        Asignado a <b th:text="${t.cuidador.usuario.nombre}"></b>, que todavía no confirma. Puedes cambiarlo.</p>
+                    <p class="small text-secondary">Solo aparecen cuidadores verificados. Los ocupados tienen un turno que se cruza o que no les deja 8 horas de descanso (RN-02).</p>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th class="ps-3">Cuidador</th><th>Experiencia</th><th>Disponibilidad</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="o : ${opciones}">
+                            <td class="ps-3"><a class="fw-bold" th:href="@{/cuidadores/{id}(id=${o.cuidador.id})}" target="_blank" th:text="${o.cuidador.usuario.nombre}"></a>
+                                <div class="small text-secondary text-truncate" style="max-width: 18rem" th:text="${o.cuidador.formacion}"></div></td>
+                            <td class="small" th:text="${o.cuidador.experienciaAnios} + ' años'"></td>
+                            <td>
+                                <span class="libre" th:if="${o.disponible}"><i class="bi bi-check-circle"></i> Disponible</span>
+                                <span class="ocupado" th:unless="${o.disponible}"><i class="bi bi-slash-circle"></i>
+                                    Ocupado: <span th:text="${o.choque.horario}"></span></span>
+                            </td>
+                            <td class="text-end pe-3">
+                                <form th:if="${o.disponible}" th:action="@{/coordinador/turnos/{id}/asignar(id=${t.id})}" method="post" class="m-0">
+                                    <input type="hidden" name="cuidadorId" th:value="${o.cuidador.id}">
+                                    <button class="btn btn-sm btn-primary" type="submit">Asignar</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(opciones)}"><td colspan="4" class="vacio"><i class="bi bi-person-x"></i>No hay otros cuidadores verificados.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- RN-10: el coordinador puede ver la bitácora -->
+            <div class="caja">
+                <div class="caja-titulo"><h5>Bitácora</h5>
+                    <span class="small text-secondary" th:text="${#lists.size(entradas)} + ' entradas'"></span></div>
+                <ul class="linea-tiempo" th:unless="${#lists.isEmpty(entradas)}">
+                    <th:block th:each="e : ${entradas}"><li th:replace="~{fragments/turno :: entrada(${e}, ${corregidas})}"></li></th:block>
+                </ul>
+                <div class="vacio" th:if="${#lists.isEmpty(entradas)}"><i class="bi bi-journal-text"></i>Aún no hay entradas.</div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 d-grid gap-3 align-content-start">
+            <div class="caja d-grid gap-3">
+                <div class="dato"><i class="bi bi-person-heart"></i><div><b th:text="${t.adultoMayor.nombre}"></b>
+                    <span th:text="${t.adultoMayor.edad} + ' años'"></span></div></div>
+                <div class="dato"><i class="bi bi-geo-alt"></i><div><b>Dirección</b><span th:text="${t.adultoMayor.direccion}"></span></div></div>
+                <div class="dato"><i class="bi bi-telephone"></i><div><b>Familia</b>
+                    <span th:text="${t.solicitadoPor.nombre} + ' · ' + ${t.solicitadoPor.celular}"></span></div></div>
+                <div class="dato" th:if="${t.indicaciones != null}"><i class="bi bi-chat-left-text"></i><div><b>Indicaciones</b><span th:text="${t.indicaciones}"></span></div></div>
+                <div class="dato" th:if="${t.valor != null}"><i class="bi bi-cash"></i><div><b th:text="'$ ' + ${#numbers.formatDecimal(t.valor, 1, 'POINT', 0, 'COMMA')}"></b>
+                    <span th:text="${pago == null} ? 'Sin pago registrado' : (${pago.metodo.nombre} + ' · ' + ${pago.estado.nombre})"></span></div></div>
+                <div class="dato" th:if="${calificacion != null}"><i class="bi bi-star"></i><div><b>Calificación de la familia</b>
+                    <span><span th:replace="~{fragments/turno :: estrellas(${calificacion.puntaje})}"></span>
+                        <span th:if="${calificacion.comentario != null}" th:text="' “' + ${calificacion.comentario} + '”'"></span></span></div></div>
+            </div>
+            <div class="caja" th:unless="${#lists.isEmpty(alertas)}">
+                <h6 class="fw-bold"><i class="bi bi-bell"></i> Alertas del turno</h6>
+                <div th:replace="~{fragments/turno :: alertas(${alertas})}"></div>
+                <a class="btn btn-sm btn-light mt-2" th:href="@{/coordinador/alertas}">Ir a alertas</a>
+            </div>
+            <div class="alert alert-secondary aviso mb-0" th:if="${t.estado.name() == 'CANCELADO'}">
+                <i class="bi bi-x-circle"></i>
+                <span>Cancelado <span th:text="${t.cancelacionConCosto} ? 'con costo' : 'sin costo'"></span>: <span th:text="${t.motivoCancelacion}"></span></span>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

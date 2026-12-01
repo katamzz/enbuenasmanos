@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Acceso denegado')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="caja mt-5 text-center">
+        <i class="bi bi-shield-x display-5 text-danger"></i>
+        <h1 class="h3 fw-bold mt-2">No tienes permiso para entrar aquí</h1>
+        <p class="text-secondary">Esta sección es de otro rol. Vuelve a tu panel.</p>
+        <a class="btn btn-primary" th:href="@{/panel}">Ir a mi panel</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

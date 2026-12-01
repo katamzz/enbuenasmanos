@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ficha protegida')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="titulo">
+        <div>
+            <a class="volver" th:href="@{/familiar/adultos}"><i class="bi bi-arrow-left"></i> Mis adultos mayores</a>
+            <h1 th:text="'Ficha de ' + ${adulto.nombre}">Ficha</h1>
+            <p>La ficha tiene datos de salud. Por eso se abre con un PIN que solo conoce la familia.</p>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <div class="pin-caja">
+        <div class="pin-icono"><i class="bi" th:classappend="${adulto.tienePin} ? 'bi-shield-lock' : 'bi-shield-plus'"></i></div>
+
+        <!-- La ficha todavía no tiene PIN (fichas creadas antes de esta función) -->
+        <form th:unless="${adulto.tienePin}" th:action="@{/familiar/adultos/{id}/pin/crear(id=${adulto.id})}" method="post" class="d-grid gap-3">
+            <div>
+                <h2 class="h4 fw-bold mb-1">Crea el PIN de la ficha</h2>
+                <p class="text-secondary mb-0">De 4 a 6 números. Lo vas a escribir cada vez que abras la ficha.</p>
+            </div>
+            <div>
+                <label class="form-label" for="pinNuevo">PIN</label>
+                <input class="form-control form-control-lg pin-input" type="password" inputmode="numeric" pattern="\d{4,6}" maxlength="6"
+                       id="pinNuevo" name="pin" autocomplete="new-password" required autofocus>
+            </div>
+            <div>
+                <label class="form-label" for="pinNuevo2">Repite el PIN</label>
+                <input class="form-control form-control-lg pin-input" type="password" inputmode="numeric" pattern="\d{4,6}" maxlength="6"
+                       id="pinNuevo2" name="pinConfirmacion" autocomplete="new-password" required>
+            </div>
+            <button class="btn btn-primary btn-lg" type="submit"><i class="bi bi-shield-check"></i> Guardar y abrir</button>
+        </form>
+
+        <!-- La ficha tiene PIN: hay que escribirlo -->
+        <th:block th:if="${adulto.tienePin}">
+            <form th:action="@{/familiar/adultos/{id}/pin/abrir(id=${adulto.id})}" method="post" class="d-grid gap-3">
+                <div>
+                    <h2 class="h4 fw-bold mb-1">Escribe el PIN</h2>
+                    <p class="text-secondary mb-0">La ficha queda abierta unos minutos y se cierra sola.</p>
+                </div>
+                <div class="alert alert-warning aviso mb-0" th:if="${bloqueoMinutos > 0}">
+                    <i class="bi bi-hourglass-split"></i>
+                    <span>Demasiados intentos. Podrás intentarlo de nuevo en <b th:text="${bloqueoMinutos} + ' minutos'"></b>, o restablece el PIN con tu contraseña.</span>
+                </div>
+                <div>
+                    <label class="form-label" for="pin">PIN de la ficha</label>
+                    <input class="form-control form-control-lg pin-input" type="password" inputmode="numeric" maxlength="6"
+                           id="pin" name="pin" autocomplete="off" required autofocus th:disabled="${bloqueoMinutos > 0}">
+                </div>
+                <button class="btn btn-primary btn-lg" type="submit" th:disabled="${bloqueoMinutos > 0}"><i class="bi bi-unlock"></i> Abrir ficha</button>
+            </form>
+
+            <hr>
+            <button class="btn btn-link p-0" type="button" data-bs-toggle="collapse" data-bs-target="#restablecer"
+                    th:attr="aria-expanded=${mostrarRestablecer != null}" aria-controls="restablecer">¿Olvidaste el PIN?</button>
+            <form class="collapse d-grid gap-3 mt-3" th:classappend="${mostrarRestablecer != null} ? 'show'" id="restablecer"
+                  th:action="@{/familiar/adultos/{id}/pin/restablecer(id=${adulto.id})}" method="post">
+                <p class="small text-secondary mb-0">Confirma la contraseña de tu cuenta y crea un PIN nuevo.</p>
+                <div>
+                    <label class="form-label" for="contrasena">Contraseña de tu cuenta</label>
+                    <input class="form-control" type="password" id="contrasena" name="contrasena" autocomplete="current-password" required>
+                </div>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <label class="form-label" for="pinR">PIN nuevo</label>
+                        <input class="form-control" type="password" inputmode="numeric" maxlength="6" id="pinR" name="pin" autocomplete="new-password" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label" for="pinR2">Repítelo</label>
+                        <input class="form-control" type="password" inputmode="numeric" maxlength="6" id="pinR2" name="pinConfirmacion" autocomplete="new-password" required>
+                    </div>
+                </div>
+                <button class="btn btn-outline-primary" type="submit">Restablecer PIN</button>
+            </form>
+        </th:block>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

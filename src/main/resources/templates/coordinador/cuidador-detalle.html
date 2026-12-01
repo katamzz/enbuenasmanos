@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${c.usuario.nombre})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="titulo">
+        <div>
+            <a class="small" th:href="@{/coordinador/cuidadores(estado=${c.estado})}"><i class="bi bi-arrow-left"></i> Volver a la lista</a>
+            <h1 th:text="${c.usuario.nombre}">Nombre</h1>
+            <p th:text="${c.usuario.correo} + ' · ' + ${c.usuario.celular}">Contacto</p>
+        </div>
+        <span class="estado" th:classappend="'estado-' + ${c.estado.name()}" th:text="${c.estado.nombre}">Estado</span>
+    </div>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <div class="row g-3">
+        <div class="col-lg-5">
+            <div class="caja">
+                <h5>Perfil</h5>
+                <span class="etiqueta">Cédula</span><p th:text="${c.cedula != null} ? ${c.cedula} : 'Sin registrar'"></p>
+                <span class="etiqueta">Formación</span><p th:text="${c.formacion != null} ? ${c.formacion} : 'Sin registrar'"></p>
+                <span class="etiqueta">Experiencia</span><p th:text="${c.experienciaAnios} + ' años'"></p>
+                <p class="small text-secondary mb-0" th:if="${c.fechaRevision != null}">
+                    Última revisión: <span th:text="${#temporals.format(c.fechaRevision, 'dd/MM/yyyy HH:mm')}"></span> por <span th:text="${c.revisadoPor}"></span>
+                    <span th:if="${c.motivoEstado != null}" th:text="' · Motivo: ' + ${c.motivoEstado}"></span>
+                </p>
+            </div>
+            <div class="caja mt-3">
+                <h5>Revisión</h5>
+                <ul class="small" th:unless="${#lists.isEmpty(faltantes)}">
+                    <li class="text-danger" th:each="f : ${faltantes}" th:text="'Falta: ' + ${f}"></li>
+                </ul>
+                <p class="small text-success" th:if="${#lists.isEmpty(faltantes)}"><i class="bi bi-check-circle"></i> Tiene todos los requisitos. Revisa los archivos antes de verificar.</p>
+                <form th:action="@{/coordinador/cuidadores/{id}/verificar(id=${c.id})}" method="post" class="mb-3">
+                    <button class="btn btn-success w-100" type="submit" th:disabled="${!#lists.isEmpty(faltantes) or c.estado.name() == 'VERIFICADO'}"><i class="bi bi-patch-check"></i> Verificar cuidador</button>
+                </form>
+                <form th:action="@{/coordinador/cuidadores/{id}/rechazar(id=${c.id})}" method="post" class="input-group mb-2">
+                    <input class="form-control" name="motivo" placeholder="Motivo del rechazo" aria-label="Motivo del rechazo" required>
+                    <button class="btn btn-outline-danger" type="submit">Rechazar</button>
+                </form>
+                <form th:action="@{/coordinador/cuidadores/{id}/suspender(id=${c.id})}" method="post" class="input-group" th:if="${c.estado.name() == 'VERIFICADO'}">
+                    <input class="form-control" name="motivo" placeholder="Motivo de la suspensión" aria-label="Motivo de la suspensión" required>
+                    <button class="btn btn-outline-secondary" type="submit">Suspender</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="caja">
+                <h5>Documentos</h5>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th>Tipo</th><th>Archivo</th><th>Subido</th><th>Vence</th></tr></thead>
+                        <tbody>
+                        <tr th:each="d : ${c.documentos}">
+                            <td th:text="${d.tipo.nombre}"></td>
+                            <td><a th:href="@{/coordinador/documentos/{id}(id=${d.id})}" target="_blank" th:text="${d.nombreArchivo}"></a></td>
+                            <td class="small" th:text="${#temporals.format(d.subidoEn, 'dd/MM/yyyy')}"></td>
+                            <td><span th:text="${d.fechaVencimiento != null} ? ${#temporals.format(d.fechaVencimiento, 'dd/MM/yyyy')} : '—'"></span>
+                                <span class="badge text-bg-danger" th:if="${d.vencido}">Vencido</span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(c.documentos)}"><td colspan="4" class="text-secondary text-center">No ha subido documentos.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- HU-16: calificaciones de las familias -->
+            <div class="caja mt-3">
+                <div class="caja-titulo"><h5>Calificaciones</h5>
+                    <span th:if="${c.totalCalificaciones > 0}"><b th:text="${#numbers.formatDecimal(c.calificacionPromedio, 1, 2, 'COMMA')}"></b> promedio ·
+                        <span th:text="${c.totalCalificaciones}"></span> en total</span></div>
+                <div class="alert alert-warning py-2 small" th:if="${c.requiereRevision}"><i class="bi bi-exclamation-triangle"></i>
+                    En revisión: el promedio de sus últimas calificaciones está por debajo del mínimo (RN-08).
+                    <a th:href="@{/coordinador/revisiones}">Revisar</a></div>
+                <div class="opinion" th:each="cal : ${calificaciones}">
+                    <span th:replace="~{fragments/turno :: estrellas(${cal.puntaje})}"></span>
+                    <span class="small text-secondary" th:text="${cal.familiar.nombre} + ' · ' + ${#temporals.format(cal.creadaEn, 'd MMM yyyy')}"></span>
+                    <p class="mb-0 small" th:if="${cal.comentario != null}" th:text="${cal.comentario}"></p>
+                </div>
+                <p class="text-secondary small mb-0" th:if="${#lists.isEmpty(calificaciones)}">Todavía no tiene calificaciones.</p>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

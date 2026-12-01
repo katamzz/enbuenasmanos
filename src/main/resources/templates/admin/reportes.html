@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reportes')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="titulo">
+        <div>
+            <h1>Reportes</h1>
+            <p>Turnos cubiertos, cumplimiento de medicamentos, calificaciones por cuidador e ingresos del periodo.</p>
+        </div>
+        <form class="d-flex gap-2 align-items-end" th:action="@{/admin/reportes}" method="get">
+            <div><label class="form-label small mb-0" for="desde">Desde</label>
+                <input class="form-control form-control-sm" type="date" id="desde" name="desde" th:value="${desde}"></div>
+            <div><label class="form-label small mb-0" for="hasta">Hasta</label>
+                <input class="form-control form-control-sm" type="date" id="hasta" name="hasta" th:value="${hasta}"></div>
+            <button class="btn btn-sm btn-primary" type="submit">Ver</button>
+            <button class="btn btn-sm btn-light" type="button" onclick="window.print()" title="Imprimir o guardar en PDF"><i class="bi bi-printer"></i></button>
+        </form>
+    </div>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <!-- Cifras grandes -->
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3"><div class="caja kpi">
+            <span>Turnos cubiertos</span><b th:text="${porcentajeCubiertos} + ' %'">92 %</b>
+            <small th:text="${cubiertos} + ' de ' + ${turnosValidos} + ' turnos (sin cancelados)'"></small></div></div>
+        <div class="col-6 col-lg-3"><div class="caja kpi">
+            <span>Medicamentos a tiempo</span><b th:text="${cumplimiento} + ' %'">97 %</b>
+            <small th:text="${dosisOmitidas} + ' dosis sin registrar de ' + ${dosisProgramadas}"></small></div></div>
+        <div class="col-6 col-lg-3"><div class="caja kpi">
+            <span>Novedades urgentes</span><b th:text="${urgentes}">1</b>
+            <small th:text="'Atención promedio: ' + ${#numbers.formatDecimal(minutosAtencion, 1, 0)} + ' min'"></small></div></div>
+        <div class="col-6 col-lg-3"><div class="caja kpi">
+            <span>Ingresos verificados</span><b th:text="'$ ' + ${#numbers.formatDecimal(ingresos, 1, 'POINT', 0, 'COMMA')}">$0</b>
+            <small th:text="${pagosVerificados} + ' pagos · ' + ${pagosPendientes} + ' por verificar'"></small></div></div>
+    </div>
+
+    <div class="row g-3">
+        <!-- 1. Turnos por estado -->
+        <div class="col-lg-6"><div class="caja h-100">
+            <h5>Turnos del periodo por estado</h5>
+            <div class="barra-reporte" th:each="e : ${estados}">
+                <span class="nombre" th:text="${e.nombre}">Finalizado</span>
+                <div class="pista"><div class="relleno" th:classappend="'estado-' + ${e.name()}"
+                     th:style="'width:' + ${anchoBarra.get(e)} + '%'"></div></div>
+                <b th:text="${porEstado.get(e)}">0</b>
+            </div>
+            <div class="alert alert-warning py-2 small mt-3 mb-0" th:unless="${#lists.isEmpty(sinCubrir)}">
+                <i class="bi bi-exclamation-triangle"></i> <b th:text="${#lists.size(sinCubrir)}"></b> turno(s) todavía sin cuidador asignado.</div>
+        </div></div>
+
+        <!-- 4. Ingresos por método -->
+        <div class="col-lg-6"><div class="caja h-100">
+            <h5>Ingresos por método de pago</h5>
+            <table class="table mb-0">
+                <tbody>
+                <tr th:each="m : ${porMetodo}">
+                    <td><i class="bi" th:classappend="${m.key.name() == 'NEQUI'} ? 'bi-phone' : 'bi-cash'"></i> <span th:text="${m.key.nombre}"></span></td>
+                    <td class="text-end fw-semibold" th:text="'$ ' + ${#numbers.formatDecimal(m.value, 1, 'POINT', 0, 'COMMA')}"></td>
+                </tr>
+                <tr><td><b>Total</b></td><td class="text-end"><b th:text="'$ ' + ${#numbers.formatDecimal(ingresos, 1, 'POINT', 0, 'COMMA')}"></b></td></tr>
+                </tbody>
+            </table>
+            <p class="small text-secondary mt-2 mb-0">Solo cuentan los pagos verificados por el Coordinador (RN-09).</p>
+        </div></div>
+
+        <!-- 3. Calificaciones por cuidador -->
+        <div class="col-12"><div class="caja p-0 overflow-hidden">
+            <div class="caja-titulo px-3 pt-3"><h5>Calificaciones por cuidador</h5>
+                <a class="small" th:if="${enRevision > 0}" th:href="@{/coordinador/revisiones}" th:text="${enRevision} + ' en revisión'"></a></div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th class="ps-3">Cuidador</th><th>Calificaciones del periodo</th><th>Promedio</th><th>Estado</th></tr></thead>
+                    <tbody>
+                    <tr th:each="f : ${filasCalificacion}">
+                        <td class="ps-3" th:text="${f.cuidador}"></td>
+                        <td th:text="${f.total}"></td>
+                        <td><b th:text="${#numbers.formatDecimal(f.promedio, 1, 1, 'COMMA')}"></b> <i class="bi bi-star-fill text-warning"></i></td>
+                        <td><span class="badge" th:classappend="${f.enRevision} ? 'text-bg-warning' : 'text-bg-success'"
+                                  th:text="${f.enRevision} ? 'En revisión' : 'Bien'"></span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(filasCalificacion)}"><td colspan="4" class="text-center text-secondary">No hubo calificaciones en el periodo.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div></div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Revisiones')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="titulo">
+        <div>
+            <h1>Revisiones de cuidadores</h1>
+            <p>RN-08: si el promedio de las últimas 5 calificaciones de un cuidador baja de
+                <b th:text="${#numbers.formatDecimal(minima, 1, 1, 'COMMA')}">3,0</b>, aparece aquí para que hables con él.</p>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <div class="row g-3">
+        <div class="col-lg-6" th:each="c : ${cuidadores}">
+            <div class="caja h-100 d-grid gap-3">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="mb-0" th:text="${c.usuario.nombre}">Jorge</h5>
+                        <span class="small text-secondary" th:text="${c.usuario.correo} + ' · ' + ${c.usuario.celular}"></span>
+                    </div>
+                    <span class="chip"><i class="bi bi-star-fill text-warning"></i>
+                        <span th:text="${#numbers.formatDecimal(c.calificacionPromedio, 1, 1, 'COMMA')}"></span></span>
+                </div>
+                <div>
+                    <span class="etiqueta">Últimas calificaciones</span>
+                    <div class="opinion" th:each="cal : ${ultimas.get(c.id)}">
+                        <span th:replace="~{fragments/turno :: estrellas(${cal.puntaje})}"></span>
+                        <span class="small text-secondary" th:text="${cal.familiar.nombre} + ' · ' + ${#temporals.format(cal.creadaEn, 'd MMM')}"></span>
+                        <p class="small mb-0" th:if="${cal.comentario != null}" th:text="${cal.comentario}"></p>
+                    </div>
+                </div>
+                <form th:action="@{/coordinador/revisiones/{id}(id=${c.id})}" method="post" class="d-grid gap-2">
+                    <textarea class="form-control form-control-sm" name="nota" rows="2" maxlength="250" required
+                              placeholder="¿Qué se habló con el cuidador?"></textarea>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary btn-sm" type="submit" name="decision" value="mantener"><i class="bi bi-check2"></i> Revisado, sigue activo</button>
+                        <button class="btn btn-outline-danger btn-sm" type="submit" name="decision" value="suspender"
+                                onclick="return confirm('¿Suspender al cuidador? Dejará de recibir turnos.');">Suspender</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="col-12" th:if="${#lists.isEmpty(cuidadores)}">
+            <div class="caja vacio"><i class="bi bi-emoji-smile"></i>Ningún cuidador necesita revisión.</div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

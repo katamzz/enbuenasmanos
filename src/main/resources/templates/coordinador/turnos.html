@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Turnos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="titulo">
+        <div>
+            <h1>Turnos</h1>
+            <p>Asigna cada turno a un cuidador verificado, sin cruces y con descanso entre turnos.</p>
+        </div>
+        <span class="chip"><i class="bi bi-patch-check"></i> <span th:text="${verificados} + ' cuidadores verificados'"></span></span>
+    </div>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <nav class="resumen" aria-label="Bandejas de turnos">
+        <a th:each="b : ${bandejas}" th:href="@{/coordinador/turnos(bandeja=${b})}" th:classappend="${b == bandeja} ? 'activo'"
+           th:attrappend="aria-current=${b == bandeja} ? 'page' : null">
+            <b th:text="${conteo.get(b)}">0</b><span th:text="${b.nombre}">Por asignar</span>
+        </a>
+    </nav>
+
+    <div class="caja p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th class="ps-3">Horario</th><th>Adulto mayor</th><th>Familia</th><th>Cuidador</th><th>Estado</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="t : ${turnos}">
+                    <td class="ps-3"><b th:text="${t.horario}"></b><div class="small text-secondary" th:text="${t.duracionHoras} + ' horas'"></div></td>
+                    <td th:text="${t.adultoMayor.nombre}"></td>
+                    <td class="small" th:text="${t.solicitadoPor.nombre}"></td>
+                    <td th:text="${t.cuidador != null} ? ${t.cuidador.usuario.nombre} : '—'"></td>
+                    <td><span th:replace="~{fragments/turno :: estado(${t})}"></span></td>
+                    <td class="text-end pe-3">
+                        <a class="btn btn-sm" th:classappend="${t.estado.name() == 'SOLICITADO'} ? 'btn-primary' : 'btn-light'"
+                           th:href="@{/coordinador/turnos/{id}(id=${t.id})}"
+                           th:text="${t.estado.name() == 'SOLICITADO'} ? 'Asignar' : 'Ver'">Ver</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(turnos)}"><td colspan="6" class="vacio"><i class="bi bi-inbox"></i>No hay turnos en esta bandeja.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

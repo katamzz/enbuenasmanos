@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Alertas')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="titulo">
+        <div>
+            <h1>Alertas</h1>
+            <p>Dosis sin registrar <span th:text="${minutosDosis}">30</span> minutos después de su hora (RN-05) y novedades urgentes (RN-07).
+                Llama al cuidador o al contacto de emergencia y marca la alerta como atendida.</p>
+        </div>
+        <span class="chip"><i class="bi bi-arrow-repeat"></i> Se actualiza sola cada 30 s</span>
+    </div>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <h2 class="h6 etiqueta mb-2">Por atender</h2>
+    <div class="caja mb-4">
+        <div class="d-grid gap-2" th:unless="${#lists.isEmpty(pendientes)}">
+            <div th:each="a : ${pendientes}" class="alerta-item pendiente" th:classappend="${a.tipo.name()}">
+                <i class="bi" th:classappend="${a.tipo.icono}"></i>
+                <div class="flex-grow-1">
+                    <b th:text="${a.tipo.nombre}">Tipo</b>
+                    <span class="small text-secondary" th:text="' · ' + ${#temporals.format(a.creadaEn, 'd MMM HH:mm')}"></span>
+                    <p class="mb-1" th:text="${a.mensaje}"></p>
+                    <div class="small d-flex flex-wrap gap-3">
+                        <span th:if="${a.turno.cuidador != null}"><i class="bi bi-person-check"></i>
+                            <span th:text="${a.turno.cuidador.usuario.nombre} + ' · ' + ${a.turno.cuidador.usuario.celular}"></span></span>
+                        <span th:if="${a.contactoEmergencia != null}"><i class="bi bi-telephone"></i> Emergencia: <b th:text="${a.contactoEmergencia}"></b></span>
+                        <a th:href="@{/coordinador/turnos/{id}(id=${a.turno.id})}">Ver turno y bitácora</a>
+                    </div>
+                </div>
+                <form class="atender" th:action="@{/coordinador/alertas/{id}/atender(id=${a.id})}" method="post">
+                    <input class="form-control form-control-sm" name="nota" maxlength="300" placeholder="¿Qué se hizo?" aria-label="Nota de atención">
+                    <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-check2"></i> Atendida</button>
+                </form>
+            </div>
+        </div>
+        <div class="vacio" th:if="${#lists.isEmpty(pendientes)}"><i class="bi bi-bell-slash"></i>No hay alertas pendientes.</div>
+    </div>
+
+    <h2 class="h6 etiqueta mb-2">Atendidas recientemente</h2>
+    <div class="caja p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th class="ps-3">Alerta</th><th>Adulto mayor</th><th>Atendida por</th><th>Tiempo</th><th>Nota</th></tr></thead>
+                <tbody>
+                <tr th:each="a : ${atendidas}">
+                    <td class="ps-3"><i class="bi" th:classappend="${a.tipo.icono}"></i> <span th:text="${a.tipo.nombre}"></span>
+                        <div class="small text-secondary" th:text="${#temporals.format(a.creadaEn, 'd MMM HH:mm')}"></div></td>
+                    <td th:text="${a.turno.adultoMayor.nombre}"></td>
+                    <td class="small" th:text="${a.atendidaPor}"></td>
+                    <td class="small" th:text="${a.minutosAtencion} + ' min'"></td>
+                    <td class="small" th:text="${a.notaAtencion != null} ? ${a.notaAtencion} : '—'"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(atendidas)}"><td colspan="5" class="text-center text-secondary">Sin alertas atendidas.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+<script>setTimeout(function () { window.location.reload(); }, 30000);</script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Turno de ' + ${t.adultoMayor.nombre})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="titulo">
+        <div>
+            <a class="volver" th:href="@{/familiar/turnos}"><i class="bi bi-arrow-left"></i> Turnos y bitácora</a>
+            <h1 th:text="'Turno de ' + ${t.adultoMayor.nombre}">Turno</h1>
+            <p th:text="${t.horario} + ' · ' + ${t.duracionHoras} + ' horas'">Horario</p>
+        </div>
+        <span id="estadoTurno"><span th:replace="~{fragments/turno :: estado(${t})}"></span></span>
+    </div>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <div class="caja mb-3" th:if="${t.estado.name() != 'CANCELADO'}">
+        <ol th:replace="~{fragments/turno :: pasos(${t})}"></ol>
+    </div>
+    <div class="alert alert-secondary aviso" th:if="${t.estado.name() == 'CANCELADO'}">
+        <i class="bi bi-x-circle"></i>
+        <span>Cancelado el <b th:text="${#temporals.format(t.canceladoEn, 'd MMM HH:mm')}"></b> ·
+            <span th:text="${t.cancelacionConCosto} ? 'con costo' : 'sin costo'"></span> · Motivo: <span th:text="${t.motivoCancelacion}"></span></span>
+    </div>
+
+    <div class="row g-3">
+        <!-- Bitácora en tiempo real (HU-12) -->
+        <div class="col-lg-8 order-lg-1 order-2">
+            <div class="caja" id="bitacora">
+                <div class="caja-titulo">
+                    <h5>Bitácora del turno</h5>
+                    <span class="en-vivo" id="indicadorVivo" th:classappend="${t.estado.name() == 'EN_CURSO'} ? '' : 'apagado'">
+                        <span class="punto"></span>
+                        <span th:text="${t.estado.name() == 'EN_CURSO'} ? 'En vivo' : 'Sin transmisión'">En vivo</span>
+                    </span>
+                </div>
+                <ul class="linea-tiempo" id="lineaTiempo">
+                    <th:block th:each="e : ${entradas}"><li th:replace="~{fragments/turno :: entrada(${e}, ${corregidas})}"></li></th:block>
+                </ul>
+                <div class="vacio" id="sinEntradas" th:classappend="${#lists.isEmpty(entradas)} ? '' : 'd-none'">
+                    <i class="bi bi-journal-text"></i>
+                    <p class="mb-0" th:text="${t.estado.name() == 'EN_CURSO'} ? 'El cuidador todavía no ha escrito. Las entradas aparecen aquí solas.' : 'Las entradas aparecen aquí desde que el cuidador registra su llegada.'"></p>
+                </div>
+                <p class="small text-secondary mt-3 mb-0"><i class="bi bi-lock"></i> Las entradas no se pueden editar ni borrar; si hay un error, el cuidador agrega una corrección.</p>
+            </div>
+        </div>
+
+        <!-- Datos del turno -->
+        <div class="col-lg-4 order-lg-2 order-1 d-grid gap-3 align-content-start">
+            <div class="caja d-grid gap-3">
+                <div class="dato" th:if="${t.cuidador != null}">
+                    <i class="bi bi-person-check"></i>
+                    <div><b th:text="${t.cuidador.usuario.nombre}">Sandra</b>
+                        <span th:text="${t.cuidador.experienciaAnios} + ' años de experiencia'"></span>
+                        <a class="small d-block" th:href="@{/cuidadores/{id}(id=${t.cuidador.id})}">Ver hoja de vida</a></div>
+                </div>
+                <div class="dato" th:if="${t.cuidador == null}">
+                    <i class="bi bi-hourglass-split"></i>
+                    <div><b>Buscando cuidador</b><span>El coordinador te asignará uno verificado.</span></div>
+                </div>
+                <div class="dato" th:if="${t.valor != null}"><i class="bi bi-cash"></i><div><b th:text="'$ ' + ${#numbers.formatDecimal(t.valor, 1, 'POINT', 0, 'COMMA')}">$140.000</b><span>Valor del turno (tarifa del día en que lo pediste)</span></div></div>
+                <div class="dato"><i class="bi bi-geo-alt"></i><div><b>Dirección</b><span th:text="${t.adultoMayor.direccion}"></span></div></div>
+                <div class="dato" th:if="${t.indicaciones != null}"><i class="bi bi-chat-left-text"></i><div><b>Indicaciones</b><span th:text="${t.indicaciones}"></span></div></div>
+            </div>
+
+            <!-- HU-14 / HU-15: alertas del turno -->
+            <div class="caja" th:unless="${#lists.isEmpty(alertas)}">
+                <h6 class="fw-bold"><i class="bi bi-bell"></i> Alertas</h6>
+                <div th:replace="~{fragments/turno :: alertas(${alertas})}"></div>
+            </div>
+
+            <!-- HU-16: calificar al cuidador (una vez por turno finalizado) -->
+            <div class="caja" th:if="${calificacion != null}">
+                <h6 class="fw-bold">Tu calificación</h6>
+                <span th:replace="~{fragments/turno :: estrellas(${calificacion.puntaje})}"></span>
+                <p class="small mb-0 mt-1" th:if="${calificacion.comentario != null}" th:text="'“' + ${calificacion.comentario} + '”'"></p>
+            </div>
+            <form class="caja" th:if="${calificacion == null and t.estado.name() == 'FINALIZADO'}"
+                  th:action="@{/familiar/turnos/{id}/calificar(id=${t.id})}" method="post">
+                <h6 class="fw-bold">¿Cómo te fue con <span th:text="${t.cuidador.usuario.nombre}">Sandra</span>?</h6>
+                <div class="calificar" role="radiogroup" aria-label="Calificación de 1 a 5">
+                    <th:block th:each="i : ${#numbers.sequence(5, 1, -1)}">
+                        <input type="radio" name="puntaje" th:value="${i}" th:id="'p' + ${i}" required>
+                        <label th:for="'p' + ${i}" th:title="${i} + ' estrellas'"><i class="bi bi-star-fill"></i></label>
+                    </th:block>
+                </div>
+                <textarea class="form-control form-control-sm my-2" name="comentario" rows="2" maxlength="300"
+                          placeholder="Comentario (obligatorio si das menos de 3 estrellas)"></textarea>
+                <button class="btn btn-primary btn-sm w-100" type="submit"><i class="bi bi-send"></i> Enviar calificación</button>
+            </form>
+
+            <!-- HU-17: pago por Nequi (lo verifica el Coordinador) o en efectivo -->
+            <div class="caja" th:if="${cobrable}">
+                <h6 class="fw-bold">Pago</h6>
+                <p class="small mb-2">Total a pagar: <b th:text="'$ ' + ${#numbers.formatDecimal(aPagar, 1, 'POINT', 0, 'COMMA')}">$140.000</b>
+                    <span th:if="${t.estado.name() == 'CANCELADO'}" th:text="'(' + ${porcentajeCancelacion} + ' % por cancelar con menos de 24 h)'"></span></p>
+                <div th:if="${pago != null and pago.estado.name() == 'VERIFICADO'}" class="alert alert-success py-2 small mb-0">
+                    <i class="bi bi-check-circle-fill"></i> Pagado por <span th:text="${pago.metodo.nombre}"></span>
+                    el <span th:text="${#temporals.format(pago.verificadoEn, 'd MMM')}"></span>.</div>
+                <div th:if="${pago != null and pago.estado.name() == 'REPORTADO'}" class="alert alert-warning py-2 small mb-0">
+                    <i class="bi bi-hourglass-split"></i> Reportaste la referencia <b th:text="${pago.referencia}"></b>; el Coordinador la está verificando.</div>
+                <th:block th:if="${pago == null or pago.estado.name() == 'RECHAZADO'}">
+                    <div th:if="${pago != null}" class="alert alert-danger py-2 small"><i class="bi bi-x-circle"></i>
+                        Pago rechazado: <span th:text="${pago.observacion}"></span>. Revisa la referencia y repórtala de nuevo.</div>
+                    <form th:action="@{/familiar/turnos/{id}/pago(id=${t.id})}" method="post">
+                        <label class="form-label small" for="referencia">Pagaste por Nequi al 300 123 4567: escribe la referencia del comprobante</label>
+                        <input class="form-control form-control-sm mb-2 text-uppercase" id="referencia" name="referencia" maxlength="20"
+                               pattern="[A-Za-z0-9]{6,20}" required placeholder="Ej. M7K2P9Q4">
+                        <button class="btn btn-outline-primary btn-sm w-100" type="submit"><i class="bi bi-phone"></i> Reportar pago Nequi</button>
+                    </form>
+                    <p class="small text-secondary mt-2 mb-0">¿Pagaste en efectivo? Lo registra el Coordinador cuando lo recibe.</p>
+                </th:block>
+            </div>
+
+            <!-- HU-13: cancelar -->
+            <form class="caja" th:if="${t.estado.cancelable}" th:action="@{/familiar/turnos/{id}/cancelar(id=${t.id})}" method="post">
+                <h6 class="fw-bold">Cancelar el turno</h6>
+                <p class="small mb-2" th:if="${sinCosto}"><i class="bi bi-check-circle text-success"></i>
+                    Todavía es <b>sin costo</b> (faltan más de <span th:text="${horasCancelacion}">24</span> horas).</p>
+                <p class="small mb-2" th:unless="${sinCosto}"><i class="bi bi-exclamation-triangle text-warning"></i>
+                    Faltan menos de <span th:text="${horasCancelacion}">24</span> horas: la cancelación <b>tiene costo</b>.</p>
+                <label class="form-label small" for="motivo">Motivo</label>
+                <input class="form-control form-control-sm mb-2" id="motivo" name="motivo" maxlength="300" placeholder="Opcional">
+                <button class="btn btn-outline-danger btn-sm w-100" type="submit"
+                        onclick="return confirm('¿Seguro que quieres cancelar este turno?');"><i class="bi bi-x-lg"></i> Cancelar turno</button>
+            </form>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+<!-- HU-12: mientras el turno está activo, el navegador vuelve a pedir esta misma página
+     al servidor cada pocos segundos para mostrar las entradas nuevas (cliente-servidor). -->
+<script th:if="${t.estado.name() == 'EN_CURSO' or t.estado.name() == 'CONFIRMADO'}" th:inline="javascript">
+    setTimeout(function () { window.location.reload(); }, /*[[${refresco}]]*/ 5 * 1000);
+</script>
+</body>
+</html>

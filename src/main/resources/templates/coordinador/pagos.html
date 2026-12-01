@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pagos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="titulo">
+        <div>
+            <h1>Pagos</h1>
+            <p>RN-09: la familia paga por Nequi (tú verificas la referencia en la app) o en efectivo (lo registras al recibirlo).</p>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <h2 class="h6 etiqueta mb-2">Nequi por verificar</h2>
+    <div class="caja p-0 overflow-hidden mb-4">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th class="ps-3">Turno</th><th>Familia</th><th>Valor</th><th>Referencia</th><th class="text-end pe-3">Verificar</th></tr></thead>
+                <tbody>
+                <tr th:each="pg : ${porVerificar}">
+                    <td class="ps-3"><a th:href="@{/coordinador/turnos/{id}(id=${pg.turno.id})}" th:text="${pg.turno.horario}"></a>
+                        <div class="small text-secondary" th:text="${pg.turno.adultoMayor.nombre}"></div></td>
+                    <td class="small" th:text="${pg.turno.solicitadoPor.nombre}"></td>
+                    <td><b th:text="'$ ' + ${#numbers.formatDecimal(pg.valor, 1, 'POINT', 0, 'COMMA')}"></b></td>
+                    <td><code th:text="${pg.referencia}"></code>
+                        <div class="small text-secondary" th:text="'Reportado ' + ${#temporals.format(pg.reportadoEn, 'd MMM HH:mm')}"></div></td>
+                    <td class="text-end pe-3">
+                        <form class="d-inline" th:action="@{/coordinador/pagos/{id}/verificar(id=${pg.id})}" method="post">
+                            <input type="hidden" name="aprobado" value="true">
+                            <button class="btn btn-sm btn-success" type="submit"><i class="bi bi-check2"></i> Llegó</button>
+                        </form>
+                        <form class="d-inline-flex gap-1 mt-1" th:action="@{/coordinador/pagos/{id}/verificar(id=${pg.id})}" method="post">
+                            <input type="hidden" name="aprobado" value="false">
+                            <input class="form-control form-control-sm" name="motivo" placeholder="Motivo" required maxlength="300" aria-label="Motivo del rechazo">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Rechazar</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(porVerificar)}"><td colspan="5" class="text-center text-secondary">No hay pagos por verificar.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <h2 class="h6 etiqueta mb-2">Turnos por cobrar</h2>
+    <div class="caja p-0 overflow-hidden mb-4">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th class="ps-3">Turno</th><th>Familia</th><th>Estado</th><th>A cobrar</th><th class="text-end pe-3">Efectivo</th></tr></thead>
+                <tbody>
+                <tr th:each="t : ${porCobrar}">
+                    <td class="ps-3"><a th:href="@{/coordinador/turnos/{id}(id=${t.id})}" th:text="${t.horario}"></a>
+                        <div class="small text-secondary" th:text="${t.adultoMayor.nombre}"></div></td>
+                    <td class="small" th:text="${t.solicitadoPor.nombre} + ' · ' + ${t.solicitadoPor.celular}"></td>
+                    <td><span th:replace="~{fragments/turno :: estado(${t})}"></span>
+                        <div class="small text-secondary" th:if="${t.estado.name() == 'CANCELADO'}">Cancelado con costo</div></td>
+                    <td><b th:text="'$ ' + ${#numbers.formatDecimal(valores.get(t.id), 1, 'POINT', 0, 'COMMA')}"></b></td>
+                    <td class="text-end pe-3">
+                        <form th:action="@{/coordinador/pagos/efectivo}" method="post">
+                            <input type="hidden" name="turnoId" th:value="${t.id}">
+                            <button class="btn btn-sm btn-outline-primary" type="submit"
+                                    onclick="return confirm('¿Confirmas que recibiste el efectivo?');"><i class="bi bi-cash"></i> Recibí efectivo</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(porCobrar)}"><td colspan="5" class="text-center text-secondary">No hay turnos pendientes de pago.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <h2 class="h6 etiqueta mb-2">Pagados recientemente</h2>
+    <div class="caja p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th class="ps-3">Turno</th><th>Método</th><th>Valor</th><th>Verificó</th></tr></thead>
+                <tbody>
+                <tr th:each="pg : ${pagados}">
+                    <td class="ps-3" th:text="${pg.turno.horario} + ' · ' + ${pg.turno.adultoMayor.nombre}"></td>
+                    <td><span th:text="${pg.metodo.nombre}"></span> <code class="small" th:if="${pg.referencia != null}" th:text="${pg.referencia}"></code></td>
+                    <td th:text="'$ ' + ${#numbers.formatDecimal(pg.valor, 1, 'POINT', 0, 'COMMA')}"></td>
+                    <td class="small" th:text="${pg.verificadoPor} + ' · ' + ${#temporals.format(pg.verificadoEn, 'd MMM HH:mm')}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(pagados)}"><td colspan="4" class="text-center text-secondary">Aún no hay pagos.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

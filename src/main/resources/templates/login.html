@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Iniciar sesión')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="acceso">
+        <div class="acceso-arte">
+            <div>
+                <span class="chip"><i class="bi bi-shield-check"></i> Cuidadores verificados</span>
+                <h2 class="mt-3">Sigue cada turno desde tu celular.</h2>
+                <p class="text-secondary mb-0">Medicamentos, comidas y novedades en el momento en que pasan.</p>
+            </div>
+            <img th:src="@{/img/cuidadora.svg}" src="/img/cuidadora.svg" alt="" class="img-fluid">
+        </div>
+
+        <div class="acceso-form">
+            <h1 class="h3 fw-bold mb-1">Iniciar sesión</h1>
+            <p class="text-secondary">Entra con tu correo y contraseña.</p>
+            <div class="alert alert-danger aviso" th:if="${param.error}"><i class="bi bi-exclamation-triangle-fill"></i><span>Correo o contraseña incorrectos, o la cuenta está desactivada.</span></div>
+            <div class="alert alert-success aviso" th:if="${param.registrado}"><i class="bi bi-check-circle-fill"></i><span>Cuenta creada. Ya puedes iniciar sesión.</span></div>
+            <div class="alert alert-info aviso" th:if="${param.salio}"><i class="bi bi-info-circle-fill"></i><span>Cerraste sesión.</span></div>
+            <form th:action="@{/login}" method="post" class="d-grid gap-3" id="formLogin">
+                <div>
+                    <label class="form-label" for="correo">Correo</label>
+                    <input class="form-control" type="email" id="correo" name="correo" autocomplete="username" required autofocus>
+                </div>
+                <div>
+                    <label class="form-label" for="password">Contraseña</label>
+                    <input class="form-control" type="password" id="password" name="password" autocomplete="current-password" required>
+                </div>
+                <button class="btn btn-primary btn-lg" type="submit">Entrar</button>
+            </form>
+            <p class="mt-3 small">¿No tienes cuenta? <a th:href="@{/registro}">Regístrate como familiar</a> o <a th:href="@{/registro/cuidador}">como cuidador</a>.</p>
+
+            <hr>
+            <p class="small fw-bold mb-2">Usuarios de prueba <span class="fw-normal text-secondary">· contraseña <code>Prueba2026*</code> · toca uno para llenar el correo</span></p>
+            <div class="demo">
+                <button type="button" data-correo="familiar@enbuenasmanos.co">familiar@enbuenasmanos.co <span>Familiar</span></button>
+                <button type="button" data-correo="sandra@enbuenasmanos.co">sandra@enbuenasmanos.co <span>Cuidadora con turno en curso</span></button>
+                <button type="button" data-correo="jorge@enbuenasmanos.co">jorge@enbuenasmanos.co <span>Cuidador con turno por confirmar</span></button>
+                <button type="button" data-correo="coordinador@enbuenasmanos.co">coordinador@enbuenasmanos.co <span>Coordinador</span></button>
+                <button type="button" data-correo="admin@enbuenasmanos.co">admin@enbuenasmanos.co <span>Administrador</span></button>
+                <button type="button" data-correo="cuidador@enbuenasmanos.co">cuidador@enbuenasmanos.co <span>Cuidador pendiente</span></button>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+<script>
+    document.querySelectorAll('.demo button').forEach(function (b) {
+        b.addEventListener('click', function () {
+            document.getElementById('correo').value = b.dataset.correo;
+            document.getElementById('password').focus();
+        });
+    });
+</script>
+</body>
+</html>

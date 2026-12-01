@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="titulo">
+        <div>
+            <h1 th:text="${titulo}">Ficha</h1>
+            <p>Datos del adulto mayor que va a recibir el cuidado.</p>
+        </div>
+        <a class="btn btn-outline-secondary" th:href="${adulto.id != null} ? @{/familiar/adultos/{id}(id=${adulto.id})} : @{/familiar/adultos}">Cancelar</a>
+    </div>
+    <form th:action="${adulto.id != null} ? @{/familiar/adultos/{id}(id=${adulto.id})} : @{/familiar/adultos}"
+          th:object="${adulto}" method="post" class="caja row g-3" novalidate>
+        <div class="col-12"><span class="etiqueta">Datos personales</span></div>
+        <div class="col-md-6">
+            <label class="form-label" for="nombre">Nombre completo</label>
+            <input class="form-control" th:field="*{nombre}" th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{nombre}"></div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="documento">Documento</label>
+            <input class="form-control" th:field="*{documento}" th:classappend="${#fields.hasErrors('documento')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{documento}"></div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="fechaNacimiento">Fecha de nacimiento</label>
+            <input class="form-control" type="date" th:field="*{fechaNacimiento}" th:classappend="${#fields.hasErrors('fechaNacimiento')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{fechaNacimiento}"></div>
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="direccion">Dirección donde se presta el cuidado</label>
+            <input class="form-control" th:field="*{direccion}" th:classappend="${#fields.hasErrors('direccion')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{direccion}"></div>
+        </div>
+
+        <div class="col-12 mt-4"><span class="etiqueta">Salud (información que da la familia)</span></div>
+        <div class="col-md-7">
+            <label class="form-label" for="condiciones">Condiciones de salud</label>
+            <textarea class="form-control" rows="3" th:field="*{condiciones}" placeholder="Ej.: hipertensión, usa caminador, diabetes tipo 2"></textarea>
+        </div>
+        <div class="col-md-5">
+            <label class="form-label" for="alergias">Alergias</label>
+            <textarea class="form-control" rows="3" th:field="*{alergias}" placeholder="Ej.: penicilina, maní"></textarea>
+        </div>
+
+        <div class="col-12 mt-4"><span class="etiqueta">Contacto de emergencia</span></div>
+        <div class="col-md-5">
+            <label class="form-label" for="contactoNombre">Nombre</label>
+            <input class="form-control" th:field="*{contactoNombre}" th:classappend="${#fields.hasErrors('contactoNombre')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{contactoNombre}"></div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="contactoParentesco">Parentesco</label>
+            <input class="form-control" th:field="*{contactoParentesco}" placeholder="Hija, hijo, sobrino…" th:classappend="${#fields.hasErrors('contactoParentesco')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{contactoParentesco}"></div>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="contactoTelefono">Teléfono</label>
+            <input class="form-control" th:field="*{contactoTelefono}" th:classappend="${#fields.hasErrors('contactoTelefono')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{contactoTelefono}"></div>
+        </div>
+        <!-- PIN de la ficha: solo al crearla -->
+        <th:block th:if="${adulto.id == null}">
+            <div class="col-12"><hr class="my-1"><h6 class="fw-bold mt-2 mb-0"><i class="bi bi-shield-lock"></i> PIN de la ficha</h6>
+                <p class="small text-secondary mb-0">Lo vas a escribir cada vez que abras la ficha. Usa de 4 a 6 números y compártelo solo con tu familia.</p></div>
+            <div class="col-md-4">
+                <label class="form-label" for="pin">PIN</label>
+                <input class="form-control" type="password" inputmode="numeric" pattern="\d{4,6}" maxlength="6" autocomplete="new-password"
+                       th:field="*{pin}" th:classappend="${#fields.hasErrors('pin')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{pin}"></div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="pinConfirmacion">Repite el PIN</label>
+                <input class="form-control" type="password" inputmode="numeric" pattern="\d{4,6}" maxlength="6" autocomplete="new-password"
+                       th:field="*{pinConfirmacion}">
+            </div>
+        </th:block>
+        <div class="col-12 mt-3">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Guardar ficha</button>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

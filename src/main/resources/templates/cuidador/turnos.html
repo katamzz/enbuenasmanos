@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mis turnos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="titulo">
+        <div>
+            <h1>Mis turnos</h1>
+            <p>Confirma tus turnos, registra tu llegada y escribe la bitácora mientras cuidas.</p>
+        </div>
+        <span class="chip" th:if="${perfil.totalCalificaciones > 0}"><i class="bi bi-star-fill text-warning"></i>
+            <span th:text="${#numbers.formatDecimal(perfil.calificacionPromedio, 1, 1, 'COMMA')} + ' · ' + ${perfil.totalCalificaciones} + ' calificaciones'"></span></span>
+    </div>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <div class="alert alert-warning aviso" th:if="${perfil.estado.name() != 'VERIFICADO'}">
+        <i class="bi bi-info-circle-fill"></i>
+        <span>Tu perfil está <b th:text="${perfil.estado.nombre.toLowerCase()}"></b>. Solo los cuidadores verificados reciben turnos.
+            <a th:href="@{/cuidador/perfil}">Completa tu perfil y tus documentos</a>.</span>
+    </div>
+
+    <div class="alert alert-warning aviso" th:if="${perfil.requiereRevision}">
+        <i class="bi bi-chat-square-heart"></i>
+        <span>Tus últimas calificaciones están bajas. La coordinación te va a contactar para revisarlas contigo.</span>
+    </div>
+
+    <!-- Turno en curso -->
+    <section class="mb-4" th:unless="${#lists.isEmpty(enCurso)}">
+        <h2 class="h6 etiqueta mb-2">Ahora</h2>
+        <div class="turno-lista">
+            <div class="turno-item vivo-borde" th:each="t : ${enCurso}">
+                <div th:replace="~{fragments/turno :: fecha(${t})}"></div>
+                <div>
+                    <h6 th:text="${t.adultoMayor.nombre}"></h6>
+                    <div class="meta"><span><i class="bi bi-clock"></i> <span th:text="${t.horario}"></span></span>
+                        <span><i class="bi bi-geo-alt"></i> <span th:text="${t.adultoMayor.direccion}"></span></span></div>
+                </div>
+                <a class="btn btn-primary" th:href="@{/cuidador/turnos/{id}(id=${t.id})}"><i class="bi bi-journal-plus"></i> Abrir bitácora</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Próximos -->
+    <section class="mb-4">
+        <h2 class="h6 etiqueta mb-2">Próximos</h2>
+        <div class="turno-lista">
+            <div class="turno-item" th:each="t : ${proximos}">
+                <div th:replace="~{fragments/turno :: fecha(${t})}"></div>
+                <div>
+                    <h6><a class="text-reset" th:href="@{/cuidador/turnos/{id}(id=${t.id})}" th:text="${t.adultoMayor.nombre}"></a></h6>
+                    <div class="meta"><span><i class="bi bi-clock"></i> <span th:text="${t.horario}"></span></span>
+                        <span><i class="bi bi-geo-alt"></i> <span th:text="${t.adultoMayor.direccion}"></span></span></div>
+                </div>
+                <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
+                    <span th:replace="~{fragments/turno :: estado(${t})}"></span>
+                    <form th:if="${t.estado.name() == 'ASIGNADO'}" th:action="@{/cuidador/turnos/{id}/confirmar(id=${t.id})}" method="post" class="m-0">
+                        <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-check2"></i> Confirmar</button>
+                    </form>
+                    <form th:if="${puedenLlegar.contains(t.id)}" th:action="@{/cuidador/turnos/{id}/llegada(id=${t.id})}" method="post" class="m-0">
+                        <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-door-open"></i> Registrar llegada</button>
+                    </form>
+                </div>
+            </div>
+            <div class="caja vacio" th:if="${#lists.isEmpty(proximos)}"><i class="bi bi-calendar"></i>No tienes turnos próximos.</div>
+        </div>
+    </section>
+
+    <!-- Historial -->
+    <section th:unless="${#lists.isEmpty(historial)}">
+        <h2 class="h6 etiqueta mb-2">Historial</h2>
+        <div class="turno-lista">
+            <a class="turno-item" th:each="t : ${historial}" th:href="@{/cuidador/turnos/{id}(id=${t.id})}">
+                <div th:replace="~{fragments/turno :: fecha(${t})}"></div>
+                <div><h6 th:text="${t.adultoMayor.nombre}"></h6>
+                    <div class="meta"><span th:text="${t.horario}"></span></div></div>
+                <span th:replace="~{fragments/turno :: estado(${t})}"></span>
+            </a>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Turno de ' + ${t.adultoMayor.nombre})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="titulo">
+        <div>
+            <a class="volver" th:href="@{/cuidador/turnos}"><i class="bi bi-arrow-left"></i> Mis turnos</a>
+            <h1 th:text="'Turno de ' + ${t.adultoMayor.nombre}">Turno</h1>
+            <p th:text="${t.horario} + ' · ' + ${t.adultoMayor.direccion}">Horario</p>
+        </div>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+            <span th:replace="~{fragments/turno :: estado(${t})}"></span>
+            <form th:if="${t.estado.name() == 'ASIGNADO'}" th:action="@{/cuidador/turnos/{id}/confirmar(id=${t.id})}" method="post" class="m-0">
+                <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Confirmar turno</button>
+            </form>
+            <form th:if="${puedeLlegar}" th:action="@{/cuidador/turnos/{id}/llegada(id=${t.id})}" method="post" class="m-0">
+                <button class="btn btn-primary" type="submit"><i class="bi bi-door-open"></i> Registrar llegada</button>
+            </form>
+            <form th:if="${t.enCurso}" th:action="@{/cuidador/turnos/{id}/salida(id=${t.id})}" method="post" class="m-0">
+                <button class="btn btn-outline-primary" type="submit"
+                        onclick="return confirm('¿Registrar tu salida? Después ya no podrás escribir en la bitácora.');"><i class="bi bi-door-closed"></i> Registrar salida</button>
+            </form>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <div class="alert alert-info aviso" th:if="${t.estado.name() == 'CONFIRMADO' and !puedeLlegar}">
+        <i class="bi bi-clock-fill"></i><span>Podrás registrar tu llegada 30 minutos antes del inicio del turno.</span>
+    </div>
+
+    <div class="caja mb-3" th:if="${t.estado.name() != 'CANCELADO'}">
+        <ol th:replace="~{fragments/turno :: pasos(${t})}"></ol>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-7 d-grid gap-3 align-content-start">
+
+            <!-- HU-11: escribir en la bitácora (RN-04: solo con el turno EN_CURSO) -->
+            <form class="caja d-grid gap-3" id="bitacora" th:if="${t.enCurso}" th:action="@{/cuidador/turnos/{id}/bitacora(id=${t.id})}" method="post">
+                <h5 class="mb-0">Nueva entrada</h5>
+                <input type="hidden" name="corrigeA" id="corrigeA">
+                <div class="corrigiendo d-none" id="avisoCorreccion">
+                    <span><i class="bi bi-arrow-return-right"></i> Corrigiendo la entrada de las <b id="horaCorreccion"></b></span>
+                    <button class="btn btn-sm btn-light" type="button" id="quitarCorreccion">Quitar</button>
+                </div>
+                <fieldset>
+                    <legend class="form-label">¿Qué vas a registrar?</legend>
+                    <div class="tipo-opciones">
+                        <th:block th:each="tp, i : ${tipos}">
+                            <input type="radio" name="tipo" th:value="${tp}" th:id="'tipo' + ${tp}" th:checked="${i.first}" required>
+                            <label th:for="'tipo' + ${tp}"><i class="bi" th:classappend="${tp.icono}"></i><span th:text="${tp.nombre}"></span></label>
+                        </th:block>
+                    </div>
+                </fieldset>
+                <div id="grupoMedicamento">
+                    <label class="form-label" for="medicamentoId">Medicamento programado</label>
+                    <select class="form-select" id="medicamentoId" name="medicamentoId">
+                        <option th:each="m : ${t.adultoMayor.medicamentos}" th:value="${m.id}"
+                                th:text="${m.nombre} + ' · ' + ${m.dosis} + ' · ' + ${m.horas}">Losartán</option>
+                    </select>
+                    <div class="form-text" th:if="${#lists.isEmpty(t.adultoMayor.medicamentos)}">La ficha no tiene medicamentos programados.</div>
+                </div>
+                <div>
+                    <label class="form-label" for="descripcion">Descripción</label>
+                    <textarea class="form-control" id="descripcion" name="descripcion" rows="3" maxlength="500"
+                              placeholder="Qué pasó, cantidad, cómo estaba…"></textarea>
+                    <div class="form-text">La hora la pone el servidor. Para un medicamento puedes dejarla vacía.</div>
+                </div>
+                <!-- HU-15 / RN-07: una novedad urgente avisa de inmediato a la familia y a la coordinación -->
+                <div class="form-check urgente-check" id="grupoUrgente">
+                    <input class="form-check-input" type="checkbox" name="urgente" value="true" id="urgente">
+                    <label class="form-check-label" for="urgente"><b>Es urgente</b> — avisar ya a la familia y a la coordinación
+                        <span class="d-block small text-secondary">Solo para novedades: caídas, mareos, dolor fuerte, fiebre…</span></label>
+                </div>
+                <div><button class="btn btn-primary px-4" type="submit"><i class="bi bi-journal-plus"></i> Registrar</button></div>
+            </form>
+
+            <div class="caja">
+                <div class="caja-titulo"><h5>Bitácora</h5>
+                    <span class="small text-secondary"><i class="bi bi-lock"></i> No se edita ni se borra</span></div>
+                <ul class="linea-tiempo" th:unless="${#lists.isEmpty(entradas)}">
+                    <th:block th:each="e : ${entradas}">
+                        <li th:replace="~{fragments/turno :: entrada(${e}, ${corregidas})}"></li>
+                    </th:block>
+                </ul>
+                <div class="vacio" th:if="${#lists.isEmpty(entradas)}"><i class="bi bi-journal-text"></i>Todavía no hay entradas.</div>
+                <div class="d-flex flex-wrap gap-2 mt-3" th:if="${t.enCurso and !#lists.isEmpty(entradas)}">
+                    <span class="small text-secondary align-self-center">¿Te equivocaste? Corrige:</span>
+                    <button class="btn btn-sm btn-light corregir" type="button" th:each="e : ${entradas}"
+                            th:unless="${#sets.contains(corregidas, e.id)}"
+                            th:data-id="${e.id}" th:data-hora="${#temporals.format(e.registradaEn, 'HH:mm')}"
+                            th:text="${#temporals.format(e.registradaEn, 'HH:mm')} + ' · ' + ${e.tipo.nombre}">08:40</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RN-10: el cuidador ve los datos de salud solo durante su turno -->
+        <div class="col-lg-5 d-grid gap-3 align-content-start">
+            <div class="caja ficha-adulto" th:if="${t.enCurso}">
+                <h5 th:text="${t.adultoMayor.nombre} + ', ' + ${t.adultoMayor.edad} + ' años'">Ficha</h5>
+                <div class="alerta-salud mb-2" th:if="${t.adultoMayor.alergias != null and !#strings.isEmpty(t.adultoMayor.alergias)}">
+                    <b><i class="bi bi-exclamation-triangle"></i> Alergias:</b> <span th:text="${t.adultoMayor.alergias}"></span></div>
+                <span class="etiqueta">Condiciones</span>
+                <p th:text="${t.adultoMayor.condiciones != null and !#strings.isEmpty(t.adultoMayor.condiciones)} ? ${t.adultoMayor.condiciones} : 'Sin condiciones registradas'"></p>
+                <span class="etiqueta">Medicamentos de hoy</span>
+                <ul class="list-unstyled mb-2">
+                    <li class="mb-1" th:each="m : ${t.adultoMayor.medicamentos}"><b th:text="${m.nombre}"></b> · <span th:text="${m.dosis}"></span><br>
+                        <span class="hora" th:each="h : ${m.listaHoras}" th:text="${h}">08:00</span></li>
+                </ul>
+                <span class="etiqueta">Contacto de emergencia</span>
+                <p class="mb-0"><b th:text="${t.adultoMayor.contactoNombre}"></b> (<span th:text="${t.adultoMayor.contactoParentesco}"></span>) ·
+                    <a th:href="'tel:' + ${t.adultoMayor.contactoTelefono}" th:text="${t.adultoMayor.contactoTelefono}"></a></p>
+            </div>
+            <div class="caja" th:unless="${t.enCurso}">
+                <div class="dato"><i class="bi bi-shield-lock"></i><div><b>Ficha de salud protegida</b>
+                    <span>Las condiciones, alergias y medicamentos se muestran cuando registras tu llegada (RN-10).</span></div></div>
+            </div>
+            <div class="caja" th:unless="${#lists.isEmpty(alertas)}">
+                <h6 class="fw-bold"><i class="bi bi-bell"></i> Alertas de este turno</h6>
+                <div th:replace="~{fragments/turno :: alertas(${alertas})}"></div>
+            </div>
+            <div class="caja" th:if="${t.indicaciones != null}">
+                <div class="dato"><i class="bi bi-chat-left-text"></i><div><b>Indicaciones de la familia</b><span th:text="${t.indicaciones}"></span></div></div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+<script th:src="@{/js/bitacora-form.js}"></script>
+</body>
+</html>

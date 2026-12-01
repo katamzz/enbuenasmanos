@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registro')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="caja mt-4">
+                <span class="etiqueta" th:text="${rol.name() == 'CUIDADOR'} ? 'Registro de cuidador' : 'Registro de familiar'">Registro</span>
+                <h1 class="h3 fw-bold mt-1" th:text="${rol.name() == 'CUIDADOR'} ? 'Trabaja como cuidador' : 'Crea tu cuenta de familiar'">Registro</h1>
+                <p class="text-secondary" th:if="${rol.name() == 'CUIDADOR'}">Después de registrarte, completa tu perfil y sube tu cédula, tu certificado de formación y dos referencias. Un coordinador los revisará.</p>
+                <p class="text-secondary" th:unless="${rol.name() == 'CUIDADOR'}">Con tu cuenta podrás crear la ficha de tu familiar y registrar sus medicamentos.</p>
+
+                <form th:action="@{${accion}}" th:object="${form}" method="post" class="row g-3" novalidate>
+                    <div class="col-12">
+                        <label class="form-label" for="nombre">Nombre completo</label>
+                        <input class="form-control" th:field="*{nombre}" th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                    </div>
+                    <div class="col-md-7">
+                        <label class="form-label" for="correo">Correo</label>
+                        <input class="form-control" type="email" th:field="*{correo}" th:classappend="${#fields.hasErrors('correo')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{correo}"></div>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label" for="celular">Celular</label>
+                        <input class="form-control" th:field="*{celular}" placeholder="3001234567" th:classappend="${#fields.hasErrors('celular')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{celular}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="password">Contraseña</label>
+                        <input class="form-control" type="password" th:field="*{password}" th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{password}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="confirmacion">Repite la contraseña</label>
+                        <input class="form-control" type="password" th:field="*{confirmacion}" th:classappend="${#fields.hasErrors('confirmacion')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{confirmacion}"></div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check p-3 border rounded-3 bg-light ps-5">
+                            <input class="form-check-input" type="checkbox" th:field="*{aceptaDatos}" th:classappend="${#fields.hasErrors('aceptaDatos')} ? 'is-invalid'">
+                            <label class="form-check-label small" th:for="${#ids.prev('aceptaDatos')}">
+                                Autorizo el tratamiento de mis datos personales y de los <b>datos de salud</b> que registre, que son datos sensibles según la Ley 1581 de 2012. Solo los verán mi familia, el coordinador y el cuidador asignado durante su turno.
+                            </label>
+                            <div class="invalid-feedback" th:errors="*{aceptaDatos}"></div>
+                        </div>
+                    </div>
+                    <div class="col-12 d-flex gap-2">
+                        <button class="btn btn-primary" type="submit">Crear cuenta</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/login}">Ya tengo cuenta</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

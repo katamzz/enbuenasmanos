@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pedir un turno')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="titulo">
+        <div>
+            <a class="volver" th:href="@{/familiar/turnos}"><i class="bi bi-arrow-left"></i> Turnos y bitácora</a>
+            <h1>Pedir un turno</h1>
+            <p>El coordinador asigna un cuidador verificado que esté disponible y haya descansado.</p>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <form class="caja d-grid gap-4" th:action="@{/familiar/turnos}" th:object="${form}" method="post" novalidate>
+                <div>
+                    <label class="form-label" for="adultoId">¿A quién vamos a cuidar?</label>
+                    <select class="form-select" th:field="*{adultoId}" th:classappend="${#fields.hasErrors('adultoId')} ? 'is-invalid'">
+                        <option th:each="a : ${adultos}" th:value="${a.id}" th:text="${a.nombre} + ' · ' + ${a.edad} + ' años'">Rosa</option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{adultoId}"></div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="fecha">Día</label>
+                        <input class="form-control" type="date" th:field="*{fecha}" th:attr="min=${hoy}"
+                               th:classappend="${#fields.hasErrors('fecha')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{fecha}"></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="hora">Hora de inicio</label>
+                        <input class="form-control" type="time" th:field="*{hora}" step="900"
+                               th:classappend="${#fields.hasErrors('hora')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{hora}"></div>
+                    </div>
+                </div>
+
+                <fieldset>
+                    <legend class="form-label">Duración del turno</legend>
+                    <div class="duraciones">
+                        <th:block th:each="d : ${duraciones}">
+                            <input type="radio" name="duracionHoras" th:value="${d}" th:id="'dur' + ${d}" th:checked="${form.duracionHoras == d}">
+                            <label th:for="'dur' + ${d}"><b th:text="${d} + ' h'">8 h</b>
+                                <small th:text="${d == 4} ? 'Medio turno' : (${d == 8} ? 'Jornada' : 'Día o noche completa')"></small>
+                                <th:block th:each="ta : ${tarifas}" th:if="${ta.duracionHoras == d}">
+                                    <small class="precio" th:text="'$ ' + ${#numbers.formatDecimal(ta.valor, 1, 'POINT', 0, 'COMMA')}">$140.000</small></th:block></label>
+                        </th:block>
+                    </div>
+                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('duracionHoras')}" th:errors="*{duracionHoras}"></div>
+                </fieldset>
+
+                <div>
+                    <label class="form-label" for="indicaciones">Indicaciones para el cuidador <span class="text-secondary fw-normal">(opcional)</span></label>
+                    <textarea class="form-control" th:field="*{indicaciones}" rows="3" maxlength="500"
+                              placeholder="Por ejemplo: acompañarla a la cita de control a las 10:00."></textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary px-4" type="submit"><i class="bi bi-send"></i> Solicitar turno</button>
+                    <a class="btn btn-light" th:href="@{/familiar/turnos}">Cancelar</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="caja d-grid gap-3">
+                <h5 class="mb-0">Cómo funciona</h5>
+                <div class="dato"><i class="bi bi-1-circle"></i><div><b>Lo pides</b><span th:text="'Con al menos ' + ${anticipacion} + ' horas de anticipación.'"></span></div></div>
+                <div class="dato"><i class="bi bi-2-circle"></i><div><b>El coordinador asigna</b><span>Solo cuidadores verificados, sin cruces y con 8 horas de descanso.</span></div></div>
+                <div class="dato"><i class="bi bi-3-circle"></i><div><b>El cuidador confirma y llega</b><span>Desde que registra su llegada ves la bitácora en vivo.</span></div></div>
+                <div class="dato"><i class="bi bi-calendar-x"></i><div><b>Cancelación</b><span>Sin costo hasta 24 horas antes del inicio.</span></div></div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

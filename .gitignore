@@ -1,0 +1,13 @@
+target/
+.settings/
+.classpath
+.project
+.factorypath
+*.log
+
+# Credenciales de Supabase: nunca se suben al repositorio
+.env
+
+# Script local para subir a GitHub
+SUBIR_A_GITHUB.bat
+subir.log

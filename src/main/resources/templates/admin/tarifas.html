@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tarifas')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="titulo">
+        <div>
+            <h1>Tarifas</h1>
+            <p>Valor de cada turno según su duración. Los turnos ya pedidos conservan el valor del día en que se solicitaron.</p>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <div class="row g-3">
+        <div class="col-md-4" th:each="t : ${tarifas}">
+            <form class="caja tarifa" th:action="@{/admin/tarifas/{h}(h=${t.duracionHoras})}" method="post">
+                <span class="etiqueta" th:text="'Turno de ' + ${t.duracionHoras} + ' horas'">Turno de 8 horas</span>
+                <div class="tarifa-valor" th:text="'$ ' + ${#numbers.formatDecimal(t.valor, 1, 'POINT', 0, 'COMMA')}">$140.000</div>
+                <label class="form-label small" th:for="'v' + ${t.duracionHoras}">Nuevo valor (COP)</label>
+                <div class="input-group input-group-sm mb-2">
+                    <span class="input-group-text">$</span>
+                    <input class="form-control" type="number" min="10000" max="2000000" step="1000" name="valor"
+                           th:id="'v' + ${t.duracionHoras}" th:value="${t.valor.intValue()}" required>
+                    <button class="btn btn-primary" type="submit">Guardar</button>
+                </div>
+                <span class="small text-secondary" th:if="${t.actualizadaPor != null}"
+                      th:text="'Cambiada por ' + ${t.actualizadaPor} + ' el ' + ${#temporals.format(t.actualizadaEn, 'd MMM yyyy')}"></span>
+            </form>
+        </div>
+    </div>
+    <p class="small text-secondary mt-3"><i class="bi bi-info-circle"></i>
+        Si la familia cancela con menos de 24 horas se cobra el <b th:text="${porcentajeCancelacion} + ' %'">50 %</b> del turno
+        (se ajusta en <code>ebm.reglas.porcentaje-cancelacion</code>).</p>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

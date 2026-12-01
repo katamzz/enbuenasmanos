@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Etiqueta de color con el estado del turno -->
+<span th:fragment="estado(t)" class="estado" th:classappend="'estado-' + ${t.estado.name()}" th:text="${t.estado.nombre}">Estado</span>
+
+<!-- Bloque con el día y el mes -->
+<div th:fragment="fecha(t)" class="fecha-bloque">
+    <b th:text="${#temporals.format(t.inicio, 'd')}">24</b>
+    <small th:text="${#strings.replace(#temporals.format(t.inicio, 'MMM'), '.', '')}">nov</small>
+</div>
+
+<!-- RN-03: pasos del turno -->
+<ol th:fragment="pasos(t)" class="pasos-turno" aria-label="Avance del turno"
+    th:with="n=${t.estado.name() == 'SOLICITADO'} ? 1 : (${t.estado.name() == 'ASIGNADO'} ? 2 : (${t.estado.name() == 'CONFIRMADO'} ? 3 : (${t.estado.name() == 'EN_CURSO'} ? 4 : (${t.estado.name() == 'FINALIZADO'} ? 5 : 0))))">
+    <li th:classappend="${n >= 1} ? 'hecho' : ''"><i>1</i>Solicitado
+        <small th:text="${#temporals.format(t.creadoEn, 'd MMM HH:mm')}"></small></li>
+    <li th:classappend="(${n >= 2} ? 'hecho' : '') + (${n == 1} ? ' actual' : '')"><i>2</i>Asignado
+        <small th:if="${t.asignadoEn != null and n >= 2}" th:text="${#temporals.format(t.asignadoEn, 'd MMM HH:mm')}"></small></li>
+    <li th:classappend="(${n >= 3} ? 'hecho' : '') + (${n == 2} ? ' actual' : '')"><i>3</i>Confirmado
+        <small th:if="${t.confirmadoEn != null and n >= 3}" th:text="${#temporals.format(t.confirmadoEn, 'd MMM HH:mm')}"></small></li>
+    <li th:classappend="(${n >= 4} ? 'hecho' : '') + (${n == 3} ? ' actual' : '')"><i>4</i>Llegada
+        <small th:if="${t.llegadaEn != null}" th:text="${#temporals.format(t.llegadaEn, 'HH:mm')}"></small></li>
+    <li th:classappend="(${n >= 5} ? 'hecho' : '') + (${n == 4} ? ' actual' : '')"><i>5</i>Salida
+        <small th:if="${t.salidaEn != null}" th:text="${#temporals.format(t.salidaEn, 'HH:mm')}"></small></li>
+</ol>
+
+<!-- Estrellas de una calificación (HU-16) -->
+<span th:fragment="estrellas(n)" class="estrellas" th:title="${n} + ' de 5'" th:aria-label="${n} + ' de 5 estrellas'">
+    <i th:each="i : ${#numbers.sequence(1, 5)}" class="bi" th:classappend="${i <= n} ? 'bi-star-fill' : 'bi-star'"></i>
+</span>
+
+<!-- Lista de alertas (HU-14 y HU-15) -->
+<div th:fragment="alertas(lista)" class="d-grid gap-2">
+    <div th:each="a : ${lista}" class="alerta-item" th:classappend="(${a.pendiente} ? 'pendiente ' : '') + ${a.tipo.name()}">
+        <i class="bi" th:classappend="${a.tipo.icono}"></i>
+        <div class="flex-grow-1">
+            <b th:text="${a.tipo.nombre}">Medicamento sin registrar</b>
+            <span class="small text-secondary" th:text="' · ' + ${#temporals.format(a.creadaEn, 'd MMM HH:mm')}"></span>
+            <p class="mb-1" th:text="${a.mensaje}">Mensaje</p>
+            <span class="small d-block" th:if="${a.contactoEmergencia != null}"><i class="bi bi-telephone"></i> Contacto: <span th:text="${a.contactoEmergencia}"></span></span>
+            <span class="small text-success d-block" th:unless="${a.pendiente}"><i class="bi bi-check2-circle"></i>
+                Atendida por <span th:text="${a.atendidaPor}"></span> a las <span th:text="${#temporals.format(a.atendidaEn, 'HH:mm')}"></span>
+                <span th:if="${a.notaAtencion != null}" th:text="'· ' + ${a.notaAtencion}"></span></span>
+            <span class="small text-danger d-block fw-semibold" th:if="${a.pendiente}"><i class="bi bi-hourglass-split"></i> La coordinación ya fue avisada</span>
+        </div>
+    </div>
+</div>
+
+<!-- Una entrada de la bitácora (RN-06: las corregidas se tachan, nunca se borran) -->
+<li th:fragment="entrada(e, corregidas)" th:id="'e' + ${e.id}" th:classappend="${e.tipo.name()} + (${#sets.contains(corregidas, e.id)} ? ' anulada' : '')">
+    <span class="t-hora" th:text="${#temporals.format(e.registradaEn, 'HH:mm')}">08:40</span>
+    <span class="t-ico"><i class="bi" th:classappend="${e.tipo.icono}"></i></span>
+    <div class="t-cuerpo">
+        <b th:text="${e.tipo.nombre}">Tipo</b>
+        <span class="badge text-bg-danger ms-1" th:if="${e.urgente}"><i class="bi bi-exclamation-octagon"></i> Urgente</span>
+        <p th:text="${e.descripcion}">Descripción</p>
+        <span class="t-med" th:if="${e.medicamentoTexto != null}"><i class="bi bi-capsule"></i> <span th:text="${e.medicamentoTexto}"></span></span>
+        <span class="t-corrige" th:if="${e.corrigeA != null}"><i class="bi bi-arrow-return-right"></i> Corrige la entrada de las
+            <span th:text="${#temporals.format(e.corrigeA.registradaEn, 'HH:mm')}"></span></span>
+    </div>
+</li>
+
+</body>
+</html>

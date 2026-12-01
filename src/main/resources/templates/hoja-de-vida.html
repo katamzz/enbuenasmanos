@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Hoja de vida de ' + ${c.usuario.nombre})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4 no-imprimir">
+        <a class="volver mb-0" th:href="${vistaPrevia != null} ? @{/cuidador/perfil} : @{/cuidadores}">
+            <i class="bi bi-arrow-left"></i> <span th:text="${vistaPrevia != null} ? 'Volver a mi perfil' : 'Cuidadores verificados'"></span></a>
+        <button class="btn btn-light btn-sm" type="button" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir o guardar en PDF</button>
+    </div>
+
+    <div class="alert alert-info aviso mt-3 no-imprimir" th:if="${vistaPrevia != null}">
+        <i class="bi bi-eye"></i>
+        <span>Así ven tu hoja de vida las familias y los visitantes.
+            <b th:if="${c.estado.name() != 'VERIFICADO'}">Se publicará cuando el coordinador te verifique.</b></span>
+    </div>
+
+    <article class="hv mt-3">
+        <!-- Encabezado -->
+        <header class="hv-cabecera">
+            <span class="hv-avatar" th:text="${#strings.substring(c.usuario.nombre, 0, 1)}">S</span>
+            <div class="flex-grow-1">
+                <h1 th:text="${c.usuario.nombre}">Nombre</h1>
+                <p class="hv-titular" th:text="${c.formacion}">Formación</p>
+                <div class="hv-datos">
+                    <span th:if="${c.ciudad != null}"><i class="bi bi-geo-alt"></i> <span th:text="${c.ciudad}"></span></span>
+                    <span><i class="bi bi-briefcase"></i> <span th:text="${c.experienciaAnios} + ' años de experiencia'"></span></span>
+                    <span><i class="bi bi-calendar-check"></i> <span th:text="${turnosCompletados} + ' turnos completados en En Buenas Manos'"></span></span>
+                    <span th:if="${c.totalCalificaciones > 0}"><span th:replace="~{fragments/turno :: estrellas(${c.calificacionPromedio.intValue()})}"></span>
+                        <b th:text="${#numbers.formatDecimal(c.calificacionPromedio, 1, 1, 'COMMA')}">4,5</b>
+                        <span th:text="'(' + ${c.totalCalificaciones} + (${c.totalCalificaciones == 1} ? ' calificación)' : ' calificaciones)')"></span></span>
+                </div>
+            </div>
+            <span class="estado estado-VERIFICADO" th:if="${c.estado.name() == 'VERIFICADO'}"><i class="bi bi-patch-check-fill"></i> Verificado</span>
+        </header>
+
+        <div class="hv-cuerpo">
+            <div class="hv-principal">
+                <section>
+                    <h2>Perfil profesional</h2>
+                    <p th:text="${c.perfilProfesional != null} ? ${c.perfilProfesional} : 'El cuidador todavía no ha escrito su perfil.'"
+                       th:classappend="${c.perfilProfesional == null} ? 'text-secondary'"></p>
+                </section>
+
+                <section>
+                    <h2>Experiencia laboral</h2>
+                    <ol class="hv-linea" th:unless="${#lists.isEmpty(c.experiencias)}">
+                        <li th:each="i : ${c.experiencias}">
+                            <span class="hv-periodo" th:text="${i.periodo}">2020 – actual</span>
+                            <b th:text="${i.titulo}">Cargo</b>
+                            <span class="hv-lugar" th:if="${i.lugar != null}" th:text="${i.lugar}">Lugar</span>
+                            <p th:if="${i.descripcion != null}" th:text="${i.descripcion}"></p>
+                        </li>
+                    </ol>
+                    <p class="text-secondary" th:if="${#lists.isEmpty(c.experiencias)}">Sin experiencias registradas.</p>
+                </section>
+
+                <section th:unless="${#lists.isEmpty(calificaciones)}">
+                    <h2>Lo que dicen las familias</h2>
+                    <div class="opinion" th:each="cal : ${calificaciones}">
+                        <span th:replace="~{fragments/turno :: estrellas(${cal.puntaje})}"></span>
+                        <span class="small text-secondary" th:text="${#temporals.format(cal.creadaEn, 'MMMM yyyy')}"></span>
+                        <p class="mb-0" th:if="${cal.comentario != null}" th:text="'“' + ${cal.comentario} + '”'"></p>
+                    </div>
+                </section>
+
+                <section>
+                    <h2>Formación académica</h2>
+                    <ol class="hv-linea" th:unless="${#lists.isEmpty(c.estudios)}">
+                        <li th:each="i : ${c.estudios}">
+                            <span class="hv-periodo" th:text="${i.periodo}">2018</span>
+                            <b th:text="${i.titulo}">Título</b>
+                            <span class="hv-lugar" th:if="${i.lugar != null}" th:text="${i.lugar}">Institución</span>
+                            <p th:if="${i.descripcion != null}" th:text="${i.descripcion}"></p>
+                        </li>
+                    </ol>
+                    <p class="text-secondary" th:if="${#lists.isEmpty(c.estudios)}">Sin estudios registrados.</p>
+                </section>
+            </div>
+
+            <aside class="hv-lateral">
+                <section>
+                    <h2>Verificado por En Buenas Manos</h2>
+                    <ul class="hv-checks">
+                        <li th:classappend="${c.identidadVerificada} ? 'ok'">
+                            <i class="bi" th:classappend="${c.identidadVerificada} ? 'bi-check-circle-fill' : 'bi-circle'"></i>
+                            <span>Identidad (cédula)</span></li>
+                        <li th:classappend="${c.certificadoVigente != null} ? 'ok'">
+                            <i class="bi" th:classappend="${c.certificadoVigente != null} ? 'bi-check-circle-fill' : 'bi-circle'"></i>
+                            <span>Certificado de formación
+                                <small th:if="${c.certificadoVigente != null and c.certificadoVigente.fechaVencimiento != null}"
+                                       th:text="'Vigente hasta ' + ${#temporals.format(c.certificadoVigente.fechaVencimiento, 'MMMM yyyy')}"></small></span></li>
+                        <li th:classappend="${c.numeroReferencias >= 2} ? 'ok'">
+                            <i class="bi" th:classappend="${c.numeroReferencias >= 2} ? 'bi-check-circle-fill' : 'bi-circle'"></i>
+                            <span th:text="${c.numeroReferencias} + ' referencias laborales revisadas'">2 referencias</span></li>
+                    </ul>
+                    <p class="small text-secondary mb-0" th:if="${c.fechaRevision != null}"
+                       th:text="'Revisado el ' + ${#temporals.format(c.fechaRevision, 'd MMMM yyyy')}"></p>
+                </section>
+
+                <section th:unless="${#lists.isEmpty(c.listaHabilidades)}">
+                    <h2>Habilidades</h2>
+                    <div class="hv-chips"><span th:each="h : ${c.listaHabilidades}" th:text="${h}">Primeros auxilios</span></div>
+                </section>
+
+                <section th:if="${c.idiomas != null}">
+                    <h2>Idiomas</h2>
+                    <p class="mb-0" th:text="${c.idiomas}">Español</p>
+                </section>
+
+                <section th:if="${c.disponibilidad != null}">
+                    <h2>Disponibilidad</h2>
+                    <p class="mb-0" th:text="${c.disponibilidad}">Lunes a sábado</p>
+                </section>
+
+                <p class="hv-privacidad"><i class="bi bi-shield-lock"></i> Por privacidad no se publican la cédula, el teléfono ni los documentos. El coordinador los revisó.</p>
+            </aside>
+        </div>
+    </article>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

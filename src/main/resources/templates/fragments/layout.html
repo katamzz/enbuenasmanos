@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' | En Buenas Manos'">En Buenas Manos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<!--
+    Menú (HU-03). Sin sesión: barra superior pública.
+    Con sesión: menú lateral con solo las opciones del rol.
+-->
+<th:block th:fragment="menu">
+
+    <nav class="navbar navbar-expand-lg barra" th:if="${usuarioActual == null}">
+        <div class="container">
+            <a class="navbar-brand marca" th:href="@{/}"><span class="logo"><i class="bi bi-heart-pulse-fill"></i></span> En Buenas Manos</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPublico" aria-controls="menuPublico" aria-expanded="false" aria-label="Abrir menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menuPublico">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/cuidadores}">Cuidadores verificados</a></li>
+                </ul>
+                <div class="d-flex align-items-center gap-2">
+                    <a class="btn btn-outline-primary btn-sm" th:href="@{/login}">Iniciar sesión</a>
+                    <a class="btn btn-primary btn-sm" th:href="@{/registro}">Registrarme</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <aside class="lateral" th:if="${usuarioActual != null}" th:with="rol=${usuarioActual.rol.name()}, ruta=${rutaActual}">
+        <div class="lateral-top">
+            <a class="marca" th:href="@{/panel}"><span class="logo"><i class="bi bi-heart-pulse-fill"></i></span> En Buenas Manos</a>
+            <button class="btn btn-sm btn-light d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#menuLateral"
+                    aria-controls="menuLateral" aria-expanded="false" aria-label="Abrir menú"><i class="bi bi-list fs-5"></i></button>
+        </div>
+
+        <div class="collapse d-lg-flex lateral-cuerpo" id="menuLateral">
+            <nav class="lateral-nav" aria-label="Menú principal">
+
+                <th:block th:if="${rol == 'FAMILIAR'}">
+                    <span class="lateral-grupo">Cuidado</span>
+                    <a th:href="@{/familiar/turnos}" th:classappend="${ruta.startsWith('/familiar/turnos') and !ruta.equals('/familiar/turnos/nuevo')} ? 'activo'"><i class="bi bi-calendar2-heart"></i> Turnos y bitácora</a>
+                    <a th:href="@{/familiar/turnos/nuevo}" th:classappend="${ruta.equals('/familiar/turnos/nuevo')} ? 'activo'"><i class="bi bi-plus-circle"></i> Pedir un turno</a>
+                    <a th:href="@{/familiar/alertas}" th:classappend="${ruta.startsWith('/familiar/alertas')} ? 'activo'"><i class="bi bi-bell"></i> Alertas
+                        <span class="badge rounded-pill text-bg-danger ms-auto" th:if="${alertasPendientes > 0}" th:text="${alertasPendientes}">1</span></a>
+                    <a th:href="@{/familiar/adultos}" th:classappend="${ruta.startsWith('/familiar/adultos')} ? 'activo'"><i class="bi bi-people"></i> Mis adultos mayores</a>
+                </th:block>
+
+                <th:block th:if="${rol == 'CUIDADOR'}">
+                    <span class="lateral-grupo">Trabajo</span>
+                    <a th:href="@{/cuidador/turnos}" th:classappend="${ruta.startsWith('/cuidador/turnos')} ? 'activo'"><i class="bi bi-calendar-check"></i> Mis turnos</a>
+                    <a th:href="@{/cuidador/perfil}" th:classappend="${ruta.startsWith('/cuidador/perfil')} ? 'activo'"><i class="bi bi-person-badge"></i> Perfil y documentos</a>
+                </th:block>
+
+                <th:block th:if="${rol == 'COORDINADOR'}">
+                    <span class="lateral-grupo">Coordinación</span>
+                    <a th:href="@{/coordinador/turnos}" th:classappend="${ruta.startsWith('/coordinador/turnos')} ? 'activo'"><i class="bi bi-kanban"></i> Turnos</a>
+                    <a th:href="@{/coordinador/alertas}" th:classappend="${ruta.startsWith('/coordinador/alertas')} ? 'activo'"><i class="bi bi-bell"></i> Alertas
+                        <span class="badge rounded-pill text-bg-danger ms-auto" th:if="${alertasPendientes > 0}" th:text="${alertasPendientes}">1</span></a>
+                    <a th:href="@{/coordinador/pagos}" th:classappend="${ruta.startsWith('/coordinador/pagos')} ? 'activo'"><i class="bi bi-cash-coin"></i> Pagos
+                        <span class="badge rounded-pill text-bg-warning ms-auto" th:if="${pagosPorVerificar > 0}" th:text="${pagosPorVerificar}">1</span></a>
+                    <a th:href="@{/coordinador/cuidadores}" th:classappend="${ruta.startsWith('/coordinador/cuidadores')} ? 'activo'"><i class="bi bi-patch-check"></i> Verificar cuidadores</a>
+                    <a th:href="@{/coordinador/revisiones}" th:classappend="${ruta.startsWith('/coordinador/revisiones')} ? 'activo'"><i class="bi bi-star-half"></i> Revisiones
+                        <span class="badge rounded-pill text-bg-warning ms-auto" th:if="${cuidadoresEnRevision > 0}" th:text="${cuidadoresEnRevision}">1</span></a>
+                </th:block>
+
+                <th:block th:if="${rol == 'ADMIN'}">
+                    <span class="lateral-grupo">Administración</span>
+                    <a th:href="@{/admin/reportes}" th:classappend="${ruta.startsWith('/admin/reportes')} ? 'activo'"><i class="bi bi-graph-up"></i> Reportes</a>
+                    <a th:href="@{/admin/usuarios}" th:classappend="${ruta.startsWith('/admin/usuarios')} ? 'activo'"><i class="bi bi-shield-lock"></i> Usuarios y auditoría</a>
+                    <a th:href="@{/admin/tarifas}" th:classappend="${ruta.startsWith('/admin/tarifas')} ? 'activo'"><i class="bi bi-tags"></i> Tarifas</a>
+                </th:block>
+
+                <span class="lateral-grupo">Sitio</span>
+                <a th:href="@{/cuidadores}" th:classappend="${ruta.equals('/cuidadores')} ? 'activo'"><i class="bi bi-person-check"></i> Cuidadores verificados</a>
+                <a th:href="@{/}" th:classappend="${ruta.equals('/')} ? 'activo'"><i class="bi bi-house"></i> Página de inicio</a>
+            </nav>
+
+            <div class="lateral-usuario">
+                <span class="avatar-ini" th:text="${#strings.substring(usuarioActual.nombre, 0, 1)}">M</span>
+                <div class="flex-grow-1 text-truncate">
+                    <b class="d-block text-truncate" th:text="${usuarioActual.nombre}">Nombre</b>
+                    <small th:text="${usuarioActual.rol.nombre}">Rol</small>
+                </div>
+                <form th:action="@{/logout}" method="post" class="m-0">
+                    <button class="btn btn-sm btn-light" type="submit" title="Cerrar sesión" aria-label="Cerrar sesión"><i class="bi bi-box-arrow-right"></i></button>
+                </form>
+            </div>
+        </div>
+    </aside>
+</th:block>
+
+<!-- Mensajes de éxito o error -->
+<div th:fragment="mensajes">
+    <div class="alert alert-success aviso" th:if="${ok}" role="status"><i class="bi bi-check-circle-fill"></i><span th:text="${ok}"></span></div>
+    <div class="alert alert-danger aviso" th:if="${error}" role="alert"><i class="bi bi-exclamation-triangle-fill"></i><span th:text="${error}"></span></div>
+</div>
+
+<footer th:fragment="pie" class="pie">
+    <div class="container d-flex flex-wrap justify-content-between gap-2">
+        <span><b>En Buenas Manos</b> · Versión final (Sprint 3) · Datos ficticios</span>
+        <span>Datos tratados según la Ley 1581 de 2012 · Ilustraciones: unDraw</span>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</footer>
+
+</body>
+</html>

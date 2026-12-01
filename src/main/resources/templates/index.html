@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inicio')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main>
+
+    <!-- ===== Portada ===== -->
+    <section class="hero">
+        <div class="container">
+            <div class="row g-4 g-lg-5 align-items-center">
+                <div class="col-lg-6">
+                    <span class="chip"><i class="bi bi-shield-check"></i> Cuidadores verificados en Bucaramanga</span>
+                    <h1 class="hero-titulo">Tu familiar, <span>en buenas manos</span>.</h1>
+                    <p class="hero-texto">Contrata cuidadores de adultos mayores con documentos revisados y sigue cada turno desde tu celular: medicamentos, comidas y novedades, en el momento en que pasan.</p>
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <a class="btn btn-primary btn-lg px-4" th:href="@{/registro}"><i class="bi bi-house-heart"></i> Busco un cuidador</a>
+                        <a class="btn btn-light btn-lg px-4 borde" th:href="@{/registro/cuidador}"><i class="bi bi-person-badge"></i> Quiero ser cuidador</a>
+                    </div>
+                    <ul class="hero-lista">
+                        <li><i class="bi bi-check2-circle"></i> Cédula, certificado y 2 referencias revisadas</li>
+                        <li><i class="bi bi-check2-circle"></i> Alerta si una dosis no se registra a tiempo</li>
+                        <li><i class="bi bi-check2-circle"></i> Turnos de 4, 8 o 12 horas</li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="hero-visual">
+                        <img th:src="@{/img/abuela-cuidado.svg}" src="/img/abuela-cuidado.svg" alt="Una cuidadora abraza a una señora mayor" class="img-fluid">
+                        <div class="hero-sello"><i class="bi bi-patch-check-fill"></i><div><b>Cuidadora verificada</b><small>Cédula, certificado y 2 referencias</small></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Cifras ===== -->
+    <section class="container">
+        <div class="cifras">
+            <div><b th:text="${verificados}">0</b><span>cuidadores verificados</span></div>
+            <div><b>3</b><span>documentos revisados por cuidador</span></div>
+            <div><b>30 min</b><span>para alertar una dosis olvidada</span></div>
+            <div><b>8 h</b><span>de descanso mínimo entre turnos</span></div>
+        </div>
+    </section>
+
+    <!-- ===== Problema ===== -->
+    <section class="container seccion">
+        <div class="encabezado">
+            <span class="etiqueta">El problema</span>
+            <h2>Contratar un cuidador no debería ser un acto de fe</h2>
+            <p>Hoy el cuidado se contrata por recomendación o por redes y se coordina por WhatsApp. Eso deja a las familias sin respuestas.</p>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6 col-lg-3"><div class="tarjeta">
+                <i class="bi bi-person-x"></i><h5>¿Es confiable?</h5>
+                <p>No hay cómo comprobar la formación ni las referencias del cuidador.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="tarjeta">
+                <i class="bi bi-capsule-pill"></i><h5>¿Tomó la pastilla?</h5>
+                <p>No queda registro de qué medicamento se dio ni a qué hora.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="tarjeta">
+                <i class="bi bi-phone-vibrate"></i><h5>¿Cómo está?</h5>
+                <p>La familia se entera de las novedades tarde, o nunca.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="tarjeta">
+                <i class="bi bi-clock-history"></i><h5>¿Descansó?</h5>
+                <p>Turnos cruzados y jornadas demasiado largas afectan el cuidado.</p></div></div>
+        </div>
+    </section>
+
+    <!-- ===== Como funciona ===== -->
+    <section class="banda">
+        <div class="container seccion">
+            <div class="encabezado">
+                <span class="etiqueta">Cómo funciona</span>
+                <h2>Cuatro pasos y tu familiar queda acompañado</h2>
+            </div>
+            <div class="row g-4 g-lg-5 align-items-center">
+                <div class="col-lg-6">
+                <div class="row g-4 pasos">
+                    <div class="col-sm-6"><span class="n">1</span><h5>Crea la ficha</h5>
+                        <p>Condiciones de salud, alergias, contacto de emergencia y medicamentos con su horario.</p></div>
+                    <div class="col-sm-6"><span class="n">2</span><h5>Solicita un turno</h5>
+                        <p>Elige fecha y duración. El coordinador asigna a un cuidador verificado y descansado.</p></div>
+                    <div class="col-sm-6"><span class="n">3</span><h5>Sigue la bitácora</h5>
+                        <p>Cada medicamento, comida y novedad aparece en tu pantalla en segundos.</p></div>
+                    <div class="col-sm-6"><span class="n">4</span><h5>Califica</h5>
+                        <p>Al terminar el turno calificas al cuidador. Las calificaciones bajas se revisan.</p></div>
+                </div>
+                </div>
+                <!-- Vista previa de la bitacora (ejemplo) -->
+                <div class="col-lg-6">
+                    <div class="bitacora">
+                        <div class="bitacora-top">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="avatar">RG</span>
+                                <div>
+                                    <b>Rosa Elena · 82 años</b>
+                                    <small class="d-block">Turno de mañana con Sandra R.</small>
+                                </div>
+                            </div>
+                            <span class="vivo"><span class="punto"></span> En curso</span>
+                        </div>
+                        <ol class="linea">
+                            <li><span class="hora-l">08:02</span><span class="ico ok"><i class="bi bi-capsule"></i></span>
+                                <div><b>Losartán 50 mg</b><small>Administrado a tiempo</small></div></li>
+                            <li><span class="hora-l">09:15</span><span class="ico"><i class="bi bi-cup-hot"></i></span>
+                                <div><b>Desayuno</b><small>Comió completo: arepa, huevo y chocolate</small></div></li>
+                            <li><span class="hora-l">10:40</span><span class="ico"><i class="bi bi-emoji-smile"></i></span>
+                                <div><b>Estado de ánimo: tranquila</b><small>Salió a caminar 20 minutos al parque</small></div></li>
+                            <li><span class="hora-l">13:00</span><span class="ico pend"><i class="bi bi-alarm"></i></span>
+                                <div><b>Calcio + vitamina D</b><small>Programado con el almuerzo</small></div></li>
+                        </ol>
+                        <p class="bitacora-nota">Ejemplo de bitácora · disponible en el Sprint 2</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Para quien ===== -->
+    <section class="container seccion">
+        <div class="encabezado">
+            <span class="etiqueta">Para quién es</span>
+            <h2>Cada persona ve solo lo que le corresponde</h2>
+        </div>
+        <div class="row g-3">
+            <div class="col-lg-4"><div class="tarjeta rol-card">
+                <img class="rol-img" th:src="@{/img/familia.svg}" src="/img/familia.svg" alt="Familia caminando junta">
+                <h5>Familias</h5>
+                <p>Registran la ficha y los medicamentos, solicitan turnos, ven la bitácora y reciben las alertas.</p>
+                <a th:href="@{/registro}">Crear cuenta de familiar <i class="bi bi-arrow-right"></i></a></div></div>
+            <div class="col-lg-4"><div class="tarjeta rol-card">
+                <img class="rol-img" th:src="@{/img/cuidadora.svg}" src="/img/cuidadora.svg" alt="Cuidadora revisando una hoja de indicaciones">
+                <h5>Cuidadores</h5>
+                <p>Suben sus documentos, se verifican, confirman sus turnos y llevan la bitácora del día.</p>
+                <a th:href="@{/registro/cuidador}">Postularme como cuidador <i class="bi bi-arrow-right"></i></a></div></div>
+            <div class="col-lg-4"><div class="tarjeta rol-card">
+                <img class="rol-img" th:src="@{/img/coordinacion.svg}" src="/img/coordinacion.svg" alt="Persona revisando una lista de verificación">
+                <h5>Coordinación</h5>
+                <p>Revisa los documentos, asigna los turnos sin cruces y atiende las alertas urgentes.</p>
+                <a th:href="@{/cuidadores}">Ver cuidadores verificados <i class="bi bi-arrow-right"></i></a></div></div>
+        </div>
+    </section>
+
+    <!-- ===== Datos ===== -->
+    <section class="container">
+        <div class="datos">
+            <img class="datos-img" th:src="@{/img/datos-seguros.svg}" src="/img/datos-seguros.svg" alt="Escudo de seguridad activado">
+            <div>
+                <h5 class="mb-1">Los datos de salud se cuidan como datos sensibles</h5>
+                <p class="mb-0">Solo los ven la familia, el coordinador y el cuidador asignado durante su turno. Pedimos tu consentimiento expreso, como exige la Ley 1581 de 2012.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Cierre ===== -->
+    <section class="container seccion">
+        <div class="cta">
+            <div>
+                <h2>Empieza hoy, es gratis registrarse</h2>
+                <p>Crea la ficha de tu familiar en cinco minutos.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-light btn-lg px-4" th:href="@{/registro}">Crear cuenta</a>
+                <a class="btn btn-outline-light btn-lg px-4" th:href="@{/login}">Ya tengo cuenta</a>
+            </div>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

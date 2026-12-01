@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${adulto.nombre})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="titulo">
+        <div>
+            <a class="small" th:href="@{/familiar/adultos}"><i class="bi bi-arrow-left"></i> Mis adultos mayores</a>
+            <h1 th:text="${adulto.nombre}">Nombre</h1>
+            <p th:text="${adulto.edad} + ' años · Documento ' + ${adulto.documento}">Edad</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-outline-primary" th:href="@{/familiar/adultos/{id}/editar(id=${adulto.id})}"><i class="bi bi-pencil"></i> Editar ficha</a>
+            <form th:action="@{/familiar/adultos/{id}/cerrar(id=${adulto.id})}" method="post" class="m-0">
+                <button class="btn btn-primary" type="submit"><i class="bi bi-lock"></i> Cerrar ficha</button>
+            </form>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+    <div class="ficha-abierta mb-3">
+        <span><i class="bi bi-unlock"></i> Ficha abierta con tu PIN. Se cierra sola en <b th:text="${minutosAbierta} + ' minutos'">10 minutos</b>.</span>
+        <button class="btn btn-sm btn-light" type="button" data-bs-toggle="collapse" data-bs-target="#cambiarPin" aria-expanded="false" aria-controls="cambiarPin"><i class="bi bi-key"></i> Cambiar PIN</button>
+    </div>
+    <form class="caja collapse mb-3" id="cambiarPin" th:action="@{/familiar/adultos/{id}/pin/cambiar(id=${adulto.id})}" method="post">
+        <div class="row g-2 align-items-end">
+            <div class="col-sm-4"><label class="form-label small" for="nuevoPin">PIN nuevo</label>
+                <input class="form-control" type="password" inputmode="numeric" maxlength="6" id="nuevoPin" name="pin" autocomplete="new-password" required></div>
+            <div class="col-sm-4"><label class="form-label small" for="nuevoPin2">Repítelo</label>
+                <input class="form-control" type="password" inputmode="numeric" maxlength="6" id="nuevoPin2" name="pinConfirmacion" autocomplete="new-password" required></div>
+            <div class="col-sm-4"><button class="btn btn-primary w-100" type="submit">Guardar PIN</button></div>
+        </div>
+    </form>
+
+    <div class="row g-3">
+        <div class="col-lg-5">
+            <div class="caja ficha-adulto h-100">
+                <h5>Ficha</h5>
+                <div class="alerta-salud mb-2" th:if="${adulto.alergias != null and !#strings.isEmpty(adulto.alergias)}">
+                    <b><i class="bi bi-exclamation-triangle"></i> Alergias:</b> <span th:text="${adulto.alergias}"></span>
+                </div>
+                <span class="etiqueta">Condiciones</span>
+                <p th:text="${adulto.condiciones != null and !#strings.isEmpty(adulto.condiciones)} ? ${adulto.condiciones} : 'Sin condiciones registradas'"></p>
+                <span class="etiqueta">Dirección</span>
+                <p th:text="${adulto.direccion}"></p>
+                <span class="etiqueta">Contacto de emergencia</span>
+                <p class="mb-0"><b th:text="${adulto.contactoNombre}"></b> (<span th:text="${adulto.contactoParentesco}"></span>) ·
+                    <i class="bi bi-telephone"></i> <span th:text="${adulto.contactoTelefono}"></span></p>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="caja">
+                <h5>Medicamentos programados</h5>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-3">
+                        <thead><tr><th>Medicamento</th><th>Dosis</th><th>Horas</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="m : ${adulto.medicamentos}">
+                            <td><b th:text="${m.nombre}"></b><div class="small text-secondary" th:text="${m.indicaciones}"></div></td>
+                            <td th:text="${m.dosis}"></td>
+                            <td><span class="hora" th:each="h : ${m.listaHoras}" th:text="${h}">08:00</span></td>
+                            <td class="text-end">
+                                <form th:action="@{/familiar/adultos/{id}/medicamentos/{m}/eliminar(id=${adulto.id},m=${m.id})}" method="post" class="m-0">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="Eliminar" aria-label="Eliminar medicamento"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(adulto.medicamentos)}"><td colspan="4" class="text-secondary text-center">Aún no hay medicamentos.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h6 class="fw-bold">Agregar medicamento</h6>
+                <form th:action="@{/familiar/adultos/{id}/medicamentos(id=${adulto.id})}" th:object="${medicamento}" method="post" class="row g-2" novalidate>
+                    <div class="col-md-6">
+                        <label class="form-label small" for="nombre">Nombre</label>
+                        <input class="form-control" th:field="*{nombre}" th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small" for="dosis">Dosis</label>
+                        <input class="form-control" th:field="*{dosis}" placeholder="1 tableta de 50 mg" th:classappend="${#fields.hasErrors('dosis')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{dosis}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small" for="horas">Horas (formato 24 h)</label>
+                        <input class="form-control" th:field="*{horas}" placeholder="08:00, 14:00, 20:00" th:classappend="${#fields.hasErrors('horas')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{horas}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small" for="indicaciones">Indicaciones (opcional)</label>
+                        <input class="form-control" th:field="*{indicaciones}" placeholder="Con comida, en ayunas…">
+                    </div>
+                    <div class="col-12"><button class="btn btn-primary" type="submit"><i class="bi bi-plus-lg"></i> Agregar</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

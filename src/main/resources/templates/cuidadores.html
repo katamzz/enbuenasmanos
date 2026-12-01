@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cuidadores verificados')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="titulo">
+        <div>
+            <h1>Cuidadores verificados</h1>
+            <p>Cada uno pasó la revisión de cédula, certificado de formación y dos referencias. Abre su hoja de vida para conocer su experiencia.</p>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-6 col-lg-4" th:each="c : ${cuidadores}">
+            <a class="caja tarjeta-cuidador h-100" th:href="@{/cuidadores/{id}(id=${c.id})}">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="hv-avatar hv-avatar-sm" th:text="${#strings.substring(c.usuario.nombre, 0, 1)}">S</span>
+                    <div class="flex-grow-1">
+                        <h5 class="mb-0" th:text="${c.usuario.nombre}">Nombre</h5>
+                        <span class="small text-secondary" th:if="${c.ciudad != null}"><i class="bi bi-geo-alt"></i> <span th:text="${c.ciudad}"></span></span>
+                    </div>
+                    <i class="bi bi-patch-check-fill text-success fs-5" title="Verificado"></i>
+                </div>
+                <p class="text-secondary mb-2" th:text="${c.formacion}">Formación</p>
+                <div class="hv-chips mb-3" th:unless="${#lists.isEmpty(c.listaHabilidades)}">
+                    <span th:each="h, i : ${c.listaHabilidades}" th:if="${i.index < 3}" th:text="${h}">Habilidad</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-auto">
+                    <span class="small"><i class="bi bi-briefcase"></i> <span th:text="${c.experienciaAnios}">0</span> años de experiencia</span>
+                    <span class="small" th:if="${c.totalCalificaciones > 0}"><i class="bi bi-star-fill text-warning"></i>
+                        <b th:text="${#numbers.formatDecimal(c.calificacionPromedio, 1, 1, 'COMMA')}">4,5</b>
+                        <span class="text-secondary" th:text="'(' + ${c.totalCalificaciones} + ')'"></span></span>
+                    <span class="small text-secondary" th:unless="${c.totalCalificaciones > 0}"><i class="bi bi-star"></i> Aún sin calificaciones</span>
+                    <span class="fw-semibold small">Ver hoja de vida <i class="bi bi-arrow-right"></i></span>
+                </div>
+            </a>
+        </div>
+        <div class="col-12" th:if="${#lists.isEmpty(cuidadores)}">
+            <div class="caja text-center text-secondary">Todavía no hay cuidadores verificados.</div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

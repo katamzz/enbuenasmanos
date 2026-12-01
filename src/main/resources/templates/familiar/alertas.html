@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Alertas')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<main class="container">
+    <div class="titulo">
+        <div>
+            <h1>Alertas</h1>
+            <p>Te avisamos si una dosis no se registra a tiempo o si el cuidador reporta una novedad urgente.</p>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <div class="caja">
+        <div th:unless="${#lists.isEmpty(alertas)}" class="d-grid gap-2">
+            <div th:each="a : ${alertas}" class="alerta-item" th:classappend="(${a.pendiente} ? 'pendiente ' : '') + ${a.tipo.name()}">
+                <i class="bi" th:classappend="${a.tipo.icono}"></i>
+                <div class="flex-grow-1">
+                    <b th:text="${a.tipo.nombre}">Tipo</b>
+                    <span class="small text-secondary" th:text="' · ' + ${#temporals.format(a.creadaEn, 'd MMM HH:mm')}"></span>
+                    <p class="mb-1" th:text="${a.mensaje}"></p>
+                    <span class="small d-block" th:if="${a.turno.cuidador != null}"><i class="bi bi-person-check"></i>
+                        Cuidador: <span th:text="${a.turno.cuidador.usuario.nombre}"></span></span>
+                    <span class="small text-success d-block" th:unless="${a.pendiente}"><i class="bi bi-check2-circle"></i>
+                        Atendida por la coordinación<span th:if="${a.notaAtencion != null}" th:text="': ' + ${a.notaAtencion}"></span></span>
+                    <span class="small text-danger d-block fw-semibold" th:if="${a.pendiente}"><i class="bi bi-hourglass-split"></i> La coordinación ya fue avisada y la está atendiendo</span>
+                </div>
+                <a class="btn btn-sm btn-light align-self-center" th:href="@{/familiar/turnos/{id}(id=${a.turno.id})}">Ver turno</a>
+            </div>
+        </div>
+        <div class="vacio" th:if="${#lists.isEmpty(alertas)}"><i class="bi bi-bell-slash"></i>No hay alertas. Todo va bien.</div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+<script>setTimeout(function () { window.location.reload(); }, 30000);</script>
+</body>
+</html>
