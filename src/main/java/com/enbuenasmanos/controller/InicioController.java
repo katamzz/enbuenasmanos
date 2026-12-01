@@ -14,6 +14,7 @@ import org.springframework.ui.Model;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.server.ResponseStatusException;
 import java.security.Principal;
 
@@ -63,7 +64,8 @@ public class InicioController {
         return "cuidadores";
     }
 
-    @GetMapping("/acceso-denegado")
+    /** Responde a cualquier método: un formulario (POST) con la sesión vencida también llega aquí. */
+    @RequestMapping("/acceso-denegado")
     public String accesoDenegado(HttpServletResponse response) {
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
         return "acceso-denegado";
