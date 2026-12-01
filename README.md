@@ -22,7 +22,8 @@ Cuidadores verificados para adultos mayores.
 - **Cliente-servidor:** una sola aplicación Spring Boot (monolito). El navegador pide páginas y el servidor responde con HTML generado por Thymeleaf.
 - **Sin microservicios** y **sin API REST:** todos los controladores son `@Controller` que devuelven vistas; no hay endpoints JSON.
 - **Base de datos:** PostgreSQL (Supabase). No se usa H2 ni MongoDB.
-- **Duración:** sprints de 3 semanas.
+- **Duración:** tres sprints de una semana (del 11 de noviembre al 1 de diciembre de 2026).
+- **Publicada en:** https://enbuenasmanos.onrender.com (Render, plan gratis; si nadie la usa en 15 minutos se duerme y la primera visita tarda cerca de un minuto). El `Dockerfile` solo empaqueta esta misma aplicación para Render: sigue siendo un único servidor, no microservicios.
 
 ## 1. Crear la base de datos en Supabase (una sola vez)
 

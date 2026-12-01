@@ -8,7 +8,7 @@ import com.enbuenasmanos.repository.CuidadorPerfilRepository;
 import com.enbuenasmanos.repository.DocumentoRepository;
 import com.enbuenasmanos.repository.MovimientoRepository;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.io.IOException;
 import java.security.Principal;
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -126,7 +127,7 @@ public class CoordinadorController {
     }
 
     @GetMapping("/documentos/{id}")
-    public ResponseEntity<byte[]> ver(@PathVariable Long id) {
-        return Descargas.ver(documentos.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND)));
+    public void ver(@PathVariable Long id, HttpServletResponse respuesta) throws IOException {
+        Descargas.ver(documentos.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND)), respuesta);
     }
 }

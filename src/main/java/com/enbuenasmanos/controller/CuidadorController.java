@@ -15,7 +15,7 @@ import com.enbuenasmanos.repository.UsuarioRepository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -189,11 +189,11 @@ public class CuidadorController {
     }
 
     @GetMapping("/documentos/{id}")
-    public ResponseEntity<byte[]> ver(@PathVariable Long id, Principal p) {
+    public void ver(@PathVariable Long id, Principal p, HttpServletResponse respuesta) throws IOException {
         CuidadorPerfil perfil = miPerfil(p);
         Documento d = documentos.findById(id)
                 .filter(x -> x.getCuidador().getId().equals(perfil.getId()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        return Descargas.ver(d);
+        Descargas.ver(d, respuesta);
     }
 }
